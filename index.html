@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leave and goals tracker</title>
+<meta name="claude:search" content="Interactive prototype of a small-business leave and goals tracker for J Force. Employees see PTO balances, request time off, view a team calendar, submit annual goals and read the leave policy; the CEO approves requests with the balance math and blackout flags. Looks like an HR portal in purple and white.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap">
+<style>
+/* Layout concept: left rail on desktop, bottom tab bar on phones; white page, purple actions, square-cornered buttons like jforcellc.com */
+:root{
+  --bg:#ffffff; --surface:#faf8fb; --line:#e6e0ea; --fg:#151017; --muted:#6a6272;
+  --brand:#684680; --btn:#684680; --btn-ink:#ffffff; --soft:#efe9f4;
+  --good:#1d7a4f; --good-bg:#e5f3ec; --warn:#9a5700; --warn-bg:#fbf0dc; --bad:#b3261e; --bad-bg:#fbe7e5;
+  --p-gail:#684680; --p-ace:#1f7a7a; --p-laura:#a96b00; --p-lesley:#b4456f; --p-jamie:#444;
+  --display:'Playfair Display',Georgia,'Times New Roman',serif; --body:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141018; --surface:#1c1722; --line:#352d3d; --fg:#f2eef5; --muted:#a79eb0;
+  --brand:#c6a9e0; --btn:#7f5aa1; --soft:#2a2133;
+  --good:#6fd1a2; --good-bg:#16302a; --warn:#f0b85a; --warn-bg:#352a14; --bad:#ff9a92; --bad-bg:#3a1d1b;
+  --p-gail:#b58fd8; --p-ace:#5cc4c4; --p-laura:#e0a448; --p-lesley:#ee86a8; --p-jamie:#bbb; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141018; --surface:#1c1722; --line:#352d3d; --fg:#f2eef5; --muted:#a79eb0;
+  --brand:#c6a9e0; --btn:#7f5aa1; --soft:#2a2133;
+  --good:#6fd1a2; --good-bg:#16302a; --warn:#f0b85a; --warn-bg:#352a14; --bad:#ff9a92; --bad-bg:#3a1d1b;
+  --p-gail:#b58fd8; --p-ace:#5cc4c4; --p-laura:#e0a448; --p-lesley:#ee86a8; --p-jamie:#bbb; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5;margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
+h1{font-size:1.9rem;line-height:1.15} h2{font-size:1.35rem} h3{font-size:1.1rem}
+button,input,select,textarea{font:inherit;color:inherit}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.rail{border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;align-self:start;height:100vh}
+.logo{width:120px;height:39px;background:var(--fg);-webkit-mask:url(data:image/png;base64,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) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+.rail nav{display:flex;flex-direction:column;gap:2px}
+.nav-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-left:3px solid transparent}
+.nav-btn:hover{color:var(--fg);background:var(--surface)}
+.nav-btn[aria-current="page"]{color:var(--brand);border-left-color:var(--brand);background:var(--soft)}
+.nav-btn:focus-visible,.btn:focus-visible,.chip-btn:focus-visible,.cell:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.badge{background:var(--btn);color:var(--btn-ink);border-radius:99px;font-size:.68rem;padding:0 7px;line-height:1.5}
+.main{min-width:0;padding-block:20px 40px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));max-width:1100px;width:100%}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.who{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)}
+.who select{border:1px solid var(--line);background:var(--bg);padding:7px 10px;font-weight:600}
+[hidden]{display:none!important}
+.mbar{display:none}
+.banner{background:var(--soft);border-left:3px solid var(--brand);padding:10px 14px;font-size:.8rem;margin:10px 0 22px;color:var(--fg)}
+.sub{color:var(--muted);font-size:.85rem;margin:4px 0 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{border:1px solid var(--line);background:var(--bg);padding:16px;min-width:0}
+.card.tint{background:var(--surface)}
+.card h3{margin-bottom:2px}
+.eyebrow{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.big{font-family:var(--display);font-size:2.4rem;line-height:1;font-weight:500}
+.big small{font-family:var(--body);font-size:.8rem;color:var(--muted);font-weight:500;margin-left:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.84rem;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right;font-weight:600}
+.kv .total{border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--btn);color:var(--btn-ink);padding:10px 18px;font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.btn.danger{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.btn.small{padding:6px 12px;font-size:.68rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:600;background:var(--soft);color:var(--brand);white-space:nowrap}
+.chip.good{background:var(--good-bg);color:var(--good)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.plain{background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);padding:9px 10px;font-size:.9rem;min-width:0;width:100%;text-transform:none;letter-spacing:0;font-weight:400;color:var(--fg)}
+textarea{min-height:70px;resize:vertical}
+.form-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.flag{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;font-size:.82rem;border-left:3px solid}
+.flag.bad{background:var(--bad-bg);border-color:var(--bad)} .flag.warn{background:var(--warn-bg);border-color:var(--warn)} .flag.good{background:var(--good-bg);border-color:var(--good)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .grow{flex:1 1 220px;min-width:0}
+.muted{color:var(--muted)} .small{font-size:.78rem} .tnum{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scroll-x{overflow-x:auto}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .dow{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:6px 4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.cell{all:unset;box-sizing:border-box;cursor:pointer;min-height:84px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0;position:relative}
+.cell.out{background:var(--surface);color:var(--muted)}
+.cell.wk{background:var(--surface)}
+.cell.blk{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--bad) 14%,transparent) 6px 8px)}
+.cell.sel{background:var(--soft);box-shadow:inset 0 0 0 2px var(--brand)}
+.cell .num{font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums;width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+.cell.today .num{background:var(--btn);color:var(--btn-ink)}
+.cell .hol{font-size:.62rem;font-weight:600;color:var(--good);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev{display:flex;align-items:center;gap:4px;font-size:.68rem;font-weight:600;padding:1px 5px;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.ev.pending{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+.ev span{overflow:hidden;text-overflow:ellipsis}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.76rem;color:var(--muted);margin-top:10px;align-items:center}
+.sw{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px}
+.sw.blk{background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--bad) 40%,transparent) 3px 5px);border:1px solid var(--line)}
+.sw.pend{background:var(--brand);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.4) 0 3px,transparent 3px 6px)}
+/* modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(10,6,14,.55);display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+.modal{background:var(--bg);max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;font-size:.82rem;font-weight:500;z-index:60;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.burger{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.burger:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.burger svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.drawer-wrap{position:fixed;inset:0;z-index:70;background:rgba(10,6,14,.5)}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(310px,88vw);background:var(--bg);padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 16px;display:flex;flex-direction:column;gap:14px;overflow:auto;border-left:1px solid var(--line)}
+.drawer .nav-btn{padding:14px 12px;font-size:.84rem}
+.kbd{white-space:nowrap}
+.selbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:16px 0 0}
+@media (max-width:900px){
+  .shell{display:block}
+  .rail{display:none}
+  .mbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:40px}
+  h1{font-size:1.55rem}
+}
+@media (max-width:640px){
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .who label{flex-direction:column!important;align-items:stretch!important;gap:4px!important}
+  .who select{width:100%!important}
+  .who .kbd{display:none}
+  .cell{min-height:58px;padding:3px 2px;align-items:center}
+  .cell .ev,.cell .hol{display:none}
+  .cell .dots{display:flex;justify-content:center}
+  .cell.hol-day::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--good);position:absolute;top:5px;right:5px}
+  .big{font-size:2rem}
+  table.stackable thead{display:none}
+  table.stackable tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+  table.stackable td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}
+  table.stackable td::before{content:attr(data-l);color:var(--muted);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="mbar"><div class="logo" role="img" aria-label="J Force"></div><button class="burger" data-a="menu" aria-label="Open menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu<span class="badge" id="mbadge" hidden></span></button></header>
+<div class="shell">
+  <aside class="rail" aria-label="Main">
+    <div class="logo" role="img" aria-label="J Force"></div>
+    <div class="eyebrow">Leave and goals</div>
+    <nav id="railnav"></nav>
+    <div style="margin-top:auto" class="small muted" id="railfoot"></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="overlay"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='jf-leave-proto-v2', TODAY='2026-12-15';
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dn(s){var p=s.split('-');return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000)}
+function iso(n){return new Date(n*86400000).toISOString().slice(0,10)}
+function dowOf(n){return (n%7+11)%7} // 0=Sun
+function yOf(n){return new Date(n*86400000).getUTCFullYear()}
+function fmt(s){var p=s.split('-');return MON[+p[1]-1]+' '+(+p[2])}
+function fmtY(s){return fmt(s)+', '+s.slice(0,4)}
+function range(a,b){return a===b?fmt(a):fmt(a)+' to '+fmt(b)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function r1(x){var v=Math.round(x*10)/10; return (v===0?0:v).toFixed(1).replace(/\.0$/,'.0')}
+function uid(){return 'x'+Math.random().toString(36).slice(2,9)}
+
+/* ---------- seed data ---------- */
+function seed(){
+  var P=[
+    {id:'jamie',name:'Jamie Henning',short:'Jamie',role:'admin',title:'Founder & CEO',color:'--p-jamie'},
+    {id:'gail',name:'Gail Gonzales',short:'Gail',role:'employee',title:'Virtual Executive Assistant',type:'Direct hire, part time',mode:'monthly',perMonth:0.42,accrualStart:'2026-05-01',usableFrom:'2026-07-30',hours:5,floating:1,cap:2.5,color:'--p-gail'},
+    {id:'ace',name:'Ace Reyes',short:'Ace',role:'employee',title:'Direct hire, full time',type:'Direct hire, full time',mode:'monthly',perMonth:0.83,accrualStart:'2026-06-01',usableFrom:'2026-08-30',hours:8,floating:1,cap:5,color:'--p-ace'},
+    {id:'laura',name:'Laura',short:'Laura',role:'employee',title:'Contractor (1099)',type:'1099, annual bank',mode:'bank',bank:10,usableFrom:'2026-01-01',hours:8,floating:0,cap:0,color:'--p-laura'},
+    {id:'lesley',name:'Lesley',short:'Lesley',role:'employee',title:'Contractor (1099)',type:'1099, annual bank',mode:'bank',bank:10,usableFrom:'2026-01-01',hours:8,floating:0,cap:0,color:'--p-lesley'}
+  ];
+  function R(p,s,e,t,d,o){o=o||{};return {id:uid(),person:p,start:s,end:e,type:t,days:d,status:o.status||'approved',invite:o.invite!==false,note:o.note||'',by:o.by||'',reason:o.reason||'',sample:!!o.sample}}
+  var Q=[
+    R('gail','2026-08-13','2026-08-21','unpaid',7,{note:'Approved Jun 29'}),
+    R('gail','2026-09-09','2026-09-09','sick',1,{invite:false,note:'Logged in Slack'}),
+    R('gail','2026-09-10','2026-09-10','sick',1,{invite:false}),
+    R('gail','2026-09-11','2026-09-11','sick',1,{invite:false,note:'Logged in Slack'}),
+    R('gail','2026-10-26','2026-10-26','unpaid',1,{}),
+    R('gail','2026-11-18','2026-11-18','planned',1,{note:'Approved Nov 9'}),
+    R('gail','2026-12-08','2026-12-08','planned',1,{note:'Approved Dec 3'}),
+    R('gail','2026-12-23','2026-12-23','planned',1,{note:'Approved Dec 3'}),
+    R('ace','2026-06-03','2026-06-03','unplanned',1,{invite:false}),
+    R('ace','2026-06-26','2026-06-26','sick',1,{invite:false}),
+    R('ace','2026-07-23','2026-07-23','sick',1,{invite:false}),
+    R('ace','2026-08-28','2026-08-28','planned',1,{note:'Approved Aug 12'}),
+    R('ace','2026-09-18','2026-09-18','unplanned',1,{invite:false}),
+    R('ace','2026-10-30','2026-10-30','planned',1,{note:'Approved Oct 19'}),
+    R('ace','2026-11-02','2026-11-02','unplanned',1,{invite:false}),
+    R('ace','2026-11-13','2026-11-13','planned',1,{note:'Approved Oct 19'}),
+    R('ace','2026-12-11','2026-12-11','sick',1,{invite:false}),
+    R('laura','2027-03-15','2027-03-19','planned',5,{status:'pending',invite:false,note:'Sample request for the demo',sample:true}),
+    R('lesley','2027-09-13','2027-09-15','planned',3,{status:'pending',invite:false,note:'Sample request for the demo',sample:true}),
+    R('ace','2026-12-28','2026-12-28','planned',1,{status:'pending',invite:false,note:'Sample request for the demo',sample:true})
+  ];
+  var H=[['2026-11-26','Thanksgiving'],['2026-11-27','Thanksgiving weekend day'],['2026-12-24','Christmas Eve'],['2026-12-25','Christmas Day'],['2026-12-26','Day after Christmas'],['2026-12-31','New Year\'s Eve'],
+    ['2027-01-01','New Year\'s Day'],['2027-05-31','Memorial Day'],['2027-07-04','Independence Day'],['2027-09-06','Labor Day'],['2027-11-25','Thanksgiving'],['2027-12-24','Christmas Eve'],['2027-12-25','Christmas Day'],['2027-12-26','Day after Christmas'],['2027-12-31','New Year\'s Eve']
+  ].map(function(h){return {id:uid(),date:h[0],label:h[1]}});
+  var B=[
+    {id:uid(),kind:'month',month:5,label:'June: YPO annual renewals and year-end chapter activities'},
+    {id:uid(),kind:'month',month:8,label:'September: YPO chapter kick-off and Q1 board meetings'}
+  ];
+  var G=[
+    {id:uid(),person:'gail',cycle:2027,title:'Hand-off guide for calendar and inbox management',desc:'Write a single guide that lets a backup cover Jamie\'s calendar and inbox for a week.',measure:'Guide reviewed and used in one dry run',target:'2027-03-31',status:'approved',sample:true,
+      updates:[{date:'2026-12-10',status:'On track',text:'Outline done, drafting the calendar section.'}],comments:[{by:'jamie',date:'2026-12-09',text:'Approved. Add the YPO scheduling rules to the guide.'}]},
+    {id:uid(),person:'gail',cycle:2027,title:'Event logistics checklist for chapter events',desc:'A reusable checklist covering venue, speakers, reminders and follow-up.',measure:'Checklist used for every event in Q2',target:'2027-05-31',status:'submitted',sample:true,updates:[],comments:[]},
+    {id:uid(),person:'ace',cycle:2027,title:'Document the three processes I run every week',desc:'Short written steps and owners for each, stored where the team can find them.',measure:'Three documents reviewed by Jamie',target:'2027-02-28',status:'submitted',sample:true,updates:[],comments:[]}
+  ];
+  return {viewer:'jamie',people:P,requests:Q,holidays:H,blackouts:B,goals:G,files:[],checkins:{},
+    cycle:{year:2027,deadline:'2027-01-31',ciOpen:'2027-07-01',ciClose:'2027-07-31'},
+    policies:[{id:uid(),title:'Leave Policy for Philippines-Based Team Members',eff:'2026-02-10',rev:'2026-04-13',file:'J_Force_LLC_Leave_Policy_2026_APR_13.pdf',current:true}],
+    activity:[]};
+}
+var S, ui={tab:'home',calY:2026,calM:11,selA:null,selB:null,awaitEnd:false,menu:false,prefill:'',prefillEnd:'',form:null,goalPerson:null,openGoal:null,modal:null,addGoal:false};
+function load(){try{var t=localStorage.getItem(KEY);if(t){S=JSON.parse(t);return}}catch(e){} S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function person(id){return S.people.filter(function(p){return p.id===id})[0]}
+function viewer(){return person(S.viewer)}
+function isAdmin(){return viewer().role==='admin'}
+function log(kind,to,text){S.activity.unshift({id:uid(),kind:kind,to:to,text:text,date:TODAY});S.activity=S.activity.slice(0,40)}
+
+/* ---------- leave engine ---------- */
+var holSet=function(){var o={};S.holidays.forEach(function(h){o[dn(h.date)]=h.label});return o};
+function bizDays(a,b){var H=holSet(),c=0;for(var n=dn(a);n<=dn(b);n++){var w=dowOf(n);if(w!==0&&w!==6&&!H[n])c++}return c}
+function blackoutAt(n){var hits=[];S.blackouts.forEach(function(b){
+  if(b.kind==='month'){if(new Date(n*86400000).getUTCMonth()===b.month)hits.push(b)}
+  else if(n>=dn(b.start)&&n<=dn(b.end))hits.push(b)});return hits}
+function blackoutsIn(a,b){var seen={},out=[];for(var n=dn(a);n<=dn(b);n++){blackoutAt(n).forEach(function(x){if(!seen[x.id]){seen[x.id]=1;out.push(x)}})}return out}
+var SCHEMES={jforce:{n:'J Force purple (from her website)',l:['#684680','#684680','#efe9f4'],d:['#c6a9e0','#7f5aa1','#2a2133']},charcoal:{n:'Black and white',l:['#151017','#151017','#efeff0'],d:['#ebe6ef','#5b5463','#26222b']},midnight:{n:'Midnight navy',l:['#1f3a5f','#1f3a5f','#e8eef6'],d:['#8fb4e3','#3d6aa3','#1b2636']},sage:{n:'Sage green',l:['#3f6b52','#3f6b52','#e7f0ea'],d:['#8fd0a8','#3f7a58','#17291f']},rose:{n:'Rose',l:['#a63d63','#a63d63','#f8e8ee'],d:['#f08fb0','#b5456f','#33192a']},terra:{n:'Terracotta',l:['#b5532f','#b5532f','#f8ece6'],d:['#f0a07f','#c0603a','#33201a']}};
+var BGS={white:{n:'White',dark:false,v:{'--bg':'#ffffff','--surface':'#faf8fb','--line':'#e6e0ea','--fg':'#151017','--muted':'#6a6272'}},
+ cream:{n:'Warm cream',dark:false,v:{'--bg':'#fbf7ef','--surface':'#f4eee2','--line':'#e4dccb','--fg':'#1d1810','--muted':'#6e6556'}},
+ mist:{n:'Cool gray',dark:false,v:{'--bg':'#f3f5f8','--surface':'#e9edf2','--line':'#d6dde6','--fg':'#131820','--muted':'#5d6673'}},
+ dusk:{n:'Dark plum',dark:true,v:{'--bg':'#141018','--surface':'#1c1722','--line':'#352d3d','--fg':'#f2eef5','--muted':'#a79eb0'}},
+ night:{n:'Dark slate',dark:true,v:{'--bg':'#0d1117','--surface':'#161b22','--line':'#2a313b','--fg':'#e8edf3','--muted':'#98a2b0'}}};
+var STAT_L={'--good':'#1d7a4f','--good-bg':'#e5f3ec','--warn':'#9a5700','--warn-bg':'#fbf0dc','--bad':'#b3261e','--bad-bg':'#fbe7e5','--p-gail':'#684680','--p-ace':'#1f7a7a','--p-laura':'#a96b00','--p-lesley':'#b4456f','--p-jamie':'#444444'};
+var STAT_D={'--good':'#6fd1a2','--good-bg':'#16302a','--warn':'#f0b85a','--warn-bg':'#352a14','--bad':'#ff9a92','--bad-bg':'#3a1d1b','--p-gail':'#b58fd8','--p-ace':'#5cc4c4','--p-laura':'#e0a448','--p-lesley':'#ee86a8','--p-jamie':'#bbbbbb'};
+function applyScheme(){var sc=SCHEMES[S.scheme]||SCHEMES.jforce,bg=BGS[S.bg]||BGS.white,dk=bg.dark,v=dk?sc.d:sc.l,st=document.documentElement.style,k;
+  st.setProperty('--brand',v[0]);st.setProperty('--btn',v[1]);st.setProperty('--soft',v[2]);
+  for(k in bg.v)st.setProperty(k,bg.v[k]);var m=dk?STAT_D:STAT_L;for(k in m)st.setProperty(k,m[k]);st.colorScheme=dk?'dark':'light';
+  document.body.style.background=bg.v['--bg'];}
+function schemeOpts(){var cb=(S.bg||'white')+':'+(S.scheme||'jforce');return Object.keys(BGS).map(function(b){return '<optgroup label="'+BGS[b].n+' background">'+Object.keys(SCHEMES).map(function(k){var v=b+':'+k;return '<option value="'+v+'" '+(v===cb?'selected':'')+'>'+BGS[b].n+' + '+SCHEMES[k].n.replace(' (from her website)','')+'</option>'}).join('')+'</optgroup>'}).join('')}
+function bgOpts(){return Object.keys(BGS).map(function(k){return '<option value="'+k+'" '+((S.bg||'white')===k?'selected':'')+'>'+BGS[k].n+'</option>'}).join('')}
+function usesPTO(r){return r.type!=='unpaid'}
+function bal(p,n,excludeId){
+  var y=yOf(n),yStart=dn(y+'-01-01'),opening=0,earned=0,floating=0;
+  if(p.mode==='monthly'){
+    opening=y<=2026?0:carry(p,y);
+    var from=Math.max(yStart,dn(p.accrualStart));
+    earned=p.perMonth*Math.max(0,(n-from)/30.4167);
+    floating=p.floating||0;
+  } else {earned=p.bank;}
+  var used=0,pend=0,sched=0;
+  S.requests.forEach(function(r){
+    if(r.person!==p.id||r.id===excludeId||!usesPTO(r)||yOf(dn(r.start))!==y)return;
+    if(r.status==='approved'&&dn(r.start)<=n)used+=r.days;
+    else if(r.status==='approved'&&dn(r.start)>n)sched+=r.days;
+    else if(r.status==='pending'&&dn(r.start)<=n)pend+=r.days;
+  });
+  return {opening:opening,earned:earned,floating:floating,used:used,pend:pend,sched:sched,balance:opening+earned+floating-used};
+}
+function carry(p,y){var b=bal(p,dn((y-1)+'-12-31')).balance-0;if(p.mode==='bank')return 0;var sched=0;
+  S.requests.forEach(function(r){if(r.person===p.id&&r.status==='approved'&&usesPTO(r)&&yOf(dn(r.start))===y-1&&dn(r.start)>dn(TODAY))sched+=0});
+  return b<0?b:Math.min(b,p.cap||0)}
+function evalReq(r){
+  var p=person(r.person),n=dn(r.start),b=bal(p,n,r.id),flags=[];
+  var days=r.days,after=b.balance-b.pend-(usesPTO(r)?days:0);
+  var need=0;if(r.type==='floating')need=14;else if(r.type==='planned'||r.type==='unpaid')need=days>10?42:days>=6?28:14;
+  var notice=n-dn(TODAY);
+  if(r.type!=='sick'&&r.type!=='unplanned'&&need&&notice<need)flags.push({sev:'warn',t:'Short notice: '+need+' days needed, '+Math.max(notice,0)+' given.'});
+  if(p.mode==='monthly'&&usesPTO(r)&&r.type!=='sick'&&n<dn(p.usableFrom))flags.push({sev:'warn',t:'PTO is usable from '+fmtY(p.usableFrom)+'.'});
+  if(usesPTO(r)&&after<0)flags.push({sev:'bad',t:'Overdraws the balance by '+r1(-after)+' day'+(Math.abs(after)===1?'':'s')+'.'});
+  var bl=blackoutsIn(r.start,r.end);bl.forEach(function(x){flags.push({sev:'bad',t:'Blackout: '+x.label+'.'})});
+  if(days>=5){S.requests.forEach(function(o){if(o.id!==r.id&&o.person!==r.person&&o.person!=='jamie'&&o.days>=5&&o.status!=='denied'&&o.status!=='cancelled'&&dn(o.start)<=dn(r.end)&&dn(o.end)>=dn(r.start))flags.push({sev:'warn',t:'Overlaps '+person(o.person).short+'\'s leave of 5+ days. Policy asks for staggered coverage.'})})}
+  return {b:b,after:after,flags:flags,days:days,notice:notice};
+}
+var TYPE={planned:'Vacation or personal',floating:'Floating holiday',sick:'Sick day',unplanned:'Unplanned day',unpaid:'Unpaid leave',ooo:'Out of office'};
+var INVITE_EMP='Once approved, a calendar invite goes to everyone appropriate for this request.',INVITE_APPR='Approving sends a calendar invite to everyone appropriate for this request.',INVITE_OOO='A calendar invite goes to everyone appropriate for your absence.';
+
+/* ---------- ui helpers ---------- */
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},3200)}
+function chipFor(st){var m={approved:['good','Approved'],pending:['warn','Pending'],denied:['bad','Denied'],cancelled:['plain','Cancelled'],draft:['plain','Draft'],submitted:['warn','Waiting for Jamie'],changes:['bad','Changes requested']};var x=m[st]||['plain',st];return '<span class="chip '+x[0]+'">'+x[1]+'</span>'}
+function dot(p){return '<span class="dot" style="background:var('+person(p).color+')"></span>'}
+function days(n){return r1(n)+(Math.abs(n)===1?' day':' days')}
+function hrs(p,n){return Math.round(n*p.hours*10)/10+' hrs'}
+function pendingCount(){return S.requests.filter(function(r){return r.status==='pending'}).length}
+function goalsWaiting(){return S.goals.filter(function(g){return g.status==='submitted'}).length}
+
+var ICON={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',calendar:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',requests:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',policies:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',setup:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+function tabs(){var a=[['home','Home'],['calendar','Calendar'],['requests',isAdmin()?'Approvals':'Requests'],['goals','Goals'],['policies','Policies']];if(isAdmin())a.push(['setup','Setup']);return a}
+function nav(){
+  var t=tabs(),pc=pendingCount()+goalsWaiting();
+  function badge(k){return (k==='requests'&&isAdmin()&&pendingCount()?'<span class="badge">'+pendingCount()+'</span>':'')+(k==='goals'&&isAdmin()&&goalsWaiting()?'<span class="badge">'+goalsWaiting()+'</span>':'')}
+  document.getElementById('railnav').innerHTML=t.map(function(x){return '<button class="nav-btn" data-a="tab" data-v="'+x[0]+'" '+(ui.tab===x[0]?'aria-current="page"':'')+'><span>'+x[1]+'</span>'+badge(x[0])+'</button>'}).join('');
+  var mb=document.getElementById('mbadge'),tot=isAdmin()?pendingCount()+goalsWaiting():0;mb.textContent=tot||'';mb.hidden=!tot;
+  document.getElementById('railfoot').innerHTML='Demo date: '+fmtY(TODAY)+'<br>Changes save in this browser only.';
+}
+function header(title,subtitle){
+  var opts=S.people.map(function(p){return '<option value="'+p.id+'" '+(p.id===S.viewer?'selected':'')+'>'+esc(p.name)+(p.role==='admin'?' (admin)':'')+'</option>'}).join('');
+  return '<div class="topbar"><div class="who"><label style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.78rem">Viewing as <select id="viewer" aria-label="Viewing as" style="width:auto">'+opts+'</select></label><label style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.78rem">Color scheme <select id="scheme" aria-label="Color scheme" style="width:auto">'+schemeOpts()+'</select><span class="small muted kbd">Use the arrow keys</span></label></div></div>'+
+    '<div class="banner"><strong>Prototype.</strong> Balances are calculated from the policy and the 2026 leave summaries Jamie sent; please confirm them. Sample requests and goals are marked. Edit anything and it will stay in this browser.</div>'+
+    '<h1>'+title+'</h1>'+(subtitle?'<p class="sub">'+subtitle+'</p>':'')+'<div style="height:18px"></div>';
+}
+
+/* ---------- screens ---------- */
+function balanceCard(p){
+  var b=bal(p,dn(TODAY)),over=b.balance<0;
+  var rows='<dl class="kv">'+
+    (p.mode==='monthly'?'<dt>Carried in</dt><dd>'+r1(b.opening)+'</dd><dt>Accrued to date</dt><dd>'+r1(b.earned)+'</dd><dt>Floating holiday</dt><dd>'+r1(b.floating)+'</dd>':'<dt>Annual bank</dt><dd>'+r1(b.earned)+'</dd>')+
+    '<dt>Used</dt><dd>'+r1(-b.used)+'</dd>'+
+    (b.sched?'<dt>Scheduled ahead</dt><dd>'+r1(b.sched)+'</dd>':'')+
+    (b.pend?'<dt>Pending requests</dt><dd>'+r1(b.pend)+'</dd>':'')+
+    '</dl>';
+  return '<div class="card"><div class="row between"><div><div class="eyebrow">'+esc(p.type)+'</div><h3>'+esc(p.name)+'</h3></div>'+(over?'<span class="chip bad">Overdrawn</span>':'<span class="chip good">In balance</span>')+'</div>'+
+    '<div class="big" style="margin:12px 0 10px">'+r1(b.balance)+'<small>days · '+hrs(p,b.balance)+'</small></div>'+rows+
+    (p.mode==='monthly'?'<p class="small muted" style="margin:10px 0 0">Accrues '+p.perMonth+' days a month. Usable from '+fmtY(p.usableFrom)+'. Carryover cap '+p.cap+' days.</p>':'<p class="small muted" style="margin:10px 0 0">Fixed bank granted at the start of the year. No accrual.</p>')+'</div>';
+}
+function whoIsOut(fromN,toN){var out=[];S.requests.forEach(function(r){if(r.status==='approved'||r.status==='pending'){if(dn(r.end)>=fromN&&dn(r.start)<=toN)out.push(r)}});return out.sort(function(a,b){return a.start<b.start?-1:1})}
+function reqLine(r,showName){var p=person(r.person);return '<div class="item"><div class="grow">'+(showName?dot(r.person)+' <strong>'+esc(p.name)+'</strong> · ':'')+range(r.start,r.end)+' <span class="muted">· '+TYPE[r.type]+' · '+days(r.days)+(r.part?' ('+esc(r.part)+')':'')+'</span>'+(r.note?'<div class="small muted">'+esc(r.note)+'</div>':'')+'</div><div class="row" style="gap:6px">'+chipFor(r.status)+'</div></div>'}
+function homeView(){
+  var v=viewer(),h=header('Welcome, '+esc(v.short),isAdmin()?'Here is where the team stands today.':'Your balance, upcoming time off and goals.'),upcoming=whoIsOut(dn(TODAY),dn(TODAY)+45);
+  if(isAdmin()){
+    var pc=pendingCount(),gw=goalsWaiting();
+    h+='<div class="grid" style="margin-bottom:16px"><div class="card tint"><div class="eyebrow">Needs your approval</div><div class="big" style="margin:8px 0">'+pc+'<small>leave requests</small></div><button class="btn small" data-a="tab" data-v="requests">Review</button></div>'+
+       '<div class="card tint"><div class="eyebrow">Goals waiting</div><div class="big" style="margin:8px 0">'+gw+'<small>goals to approve</small></div><button class="btn small" data-a="tab" data-v="goals">Review</button></div>'+
+       '<div class="card tint"><div class="eyebrow">Out in the next 45 days</div><div class="big" style="margin:8px 0">'+upcoming.length+'<small>entries</small></div><button class="btn small ghost" data-a="tab" data-v="calendar">Open calendar</button></div>'+
+       '<div class="card tint"><div class="eyebrow">Out of pocket?</div><div class="small" style="margin:8px 0">Send the team an out-of-office invite.</div><button class="btn small" data-a="oooopen">Send invite</button></div></div>';
+    h+=outlookHTML();
+    h+='<h2 style="margin:8px 0 12px">Team balances</h2><div class="grid">'+S.people.filter(function(p){return p.role!=='admin'}).map(balanceCard).join('')+'</div>';
+    h+='<div class="grid" style="margin-top:16px"><div class="card"><h3>Emails and invites that would go out</h3><p class="sub small">A preview of what the real build sends. Calendar invites go to everyone appropriate for the request.</p><div class="list">'+
+      (S.activity.length?S.activity.slice(0,6).map(function(a){return '<div class="item"><div class="grow small"><span class="chip plain">'+a.kind+'</span> To '+esc(a.to)+': '+esc(a.text)+'</div></div>'}).join(''):'<div class="small muted" style="padding-top:8px">Nothing yet. Approve a request to see the invite and email.</div>')+'</div></div></div>';
+  } else {
+    h+='<div class="grid">'+balanceCard(v)+'<div class="card"><h3>Coming up</h3><div class="list" style="margin-top:6px">'+(upcoming.length?upcoming.slice(0,6).map(function(r){return reqLine(r,true)}).join(''):'<p class="muted small">No one is out in the next 45 days.</p>')+'</div></div></div>'+
+       '<div class="row" style="margin-top:16px"><button class="btn" data-a="tab" data-v="requests">Request time off</button><button class="btn ghost" data-a="tab" data-v="goals">My goals</button></div>';
+  }
+  return h;
+}
+function monthCells(y,m){var first=dn(y+'-'+String(m+1).padStart(2,'0')+'-01'),start=first-dowOf(first),cells=[];for(var i=0;i<42;i++)cells.push(start+i);return {first:first,cells:cells}}
+function selRange(){if(!ui.selA)return null;var a=ui.selA,b=ui.selB||ui.selA;return a<=b?[a,b]:[b,a]}
+function calView(){
+  var h=header('Team calendar','Tap a day, or a start day and then an end day. Approved time off goes out as a calendar invite to everyone appropriate.');
+  var mc=monthCells(ui.calY,ui.calM),H=holSet(),evs=whoIsOut(mc.cells[0],mc.cells[41]),sr=selRange();
+  var rg=sr||[TODAY,TODAY],a=rg[0],b=rg[1],single=a===b,an=dn(a),bn=dn(b);
+  h+='<div class="cal-head"><button class="btn small ghost" data-a="calprev" aria-label="Previous month">Prev</button><h2>'+MONL[ui.calM]+' '+ui.calY+'</h2><button class="btn small ghost" data-a="calnext" aria-label="Next month">Next</button></div><div class="cal" role="grid">';
+  h+=DOW.map(function(d){return '<div class="dow">'+d+'</div>'}).join('');
+  mc.cells.forEach(function(n){
+    var w=dowOf(n),inM=new Date(n*86400000).getUTCMonth()===ui.calM,d=new Date(n*86400000).getUTCDate(),s=iso(n);
+    var here=evs.filter(function(r){return dn(r.start)<=n&&dn(r.end)>=n&&w!==0&&w!==6});
+    var blk=blackoutAt(n).length&&inM,insel=sr&&s>=sr[0]&&s<=sr[1];
+    var cls='cell'+(inM?'':' out')+((w===0||w===6)?' wk':'')+(blk?' blk':'')+(insel?' sel':'')+(s===TODAY?' today':'')+(H[n]?' hol-day':'');
+    h+='<button class="'+cls+'" data-a="selday" data-v="'+s+'" aria-pressed="'+(insel?'true':'false')+'" aria-label="'+fmtY(s)+(H[n]?', '+esc(H[n]):'')+(here.length?', '+here.length+' out':'')+'"><span class="num">'+d+'</span>'+
+      (H[n]?'<span class="hol">'+esc(H[n])+'</span>':'')+
+      here.slice(0,3).map(function(r){var p=person(r.person);return '<span class="ev'+(r.status==='pending'?' pending':'')+'" style="background:var('+p.color+')"><span>'+esc(p.short)+(r.part&&r.start===r.end?' · '+esc(r.part):'')+'</span></span>'}).join('')+(here.length>3?'<span class="small muted">+'+(here.length-3)+'</span>':'')+
+      '<span class="dots">'+here.slice(0,4).map(function(r){return '<span class="dot" style="width:7px;height:7px;background:var('+person(r.person).color+')"></span>'}).join('')+'</span></button>';
+  });
+  h+='</div><div class="legend">'+S.people.map(function(p){return dot(p.id)+' '+esc(p.short)}).join('')+'<span><span class="sw pend"></span>Pending</span><span><span class="sw blk"></span>Blackout</span><span><span class="dot" style="background:var(--good)"></span> Company holiday</span></div>';
+  h+='<div class="card tint selbar"><div><div class="eyebrow">'+(sr?'Selected':'Nothing selected')+'</div><strong>'+(!sr?'Tap a day to start':(single?DOW[dowOf(an)]+', '+fmtY(a):fmtY(a)+' to '+fmtY(b)))+'</strong><div class="small muted">'+(!sr?'Tap a second day to pick a range.':(ui.awaitEnd?'Tap an end day to extend, or use just this day. ':'')+(single?'One day selected, so it counts as the whole day. Half days and hours are on the next screen.':(bn-an+1)+' calendar days, '+bizDays(a,b)+' working days.'))+'</div></div><div class="row" style="gap:8px">'+(sr?'<button class="btn small" data-a="reqday">'+(isAdmin()?'Send out-of-office invite':(single?'Request this day':'Request these days'))+'</button><button class="btn small ghost" data-a="clearsel">Clear</button>':'')+'</div></div>';
+  var outs=whoIsOut(an,bn),bl=blackoutsIn(a,b),hols=[];
+  for(var n=an;n<=bn;n++){var H2=holSet();if(H2[n])hols.push(fmt(iso(n))+': '+H2[n])}
+  h+='<div class="card tint" style="margin-top:16px"><h3>'+(single?DOW[dowOf(an)]+', '+fmtY(a):range(a,b))+'</h3><div class="list" style="margin-top:8px">'+
+    hols.map(function(t){return '<div class="item"><div class="grow"><span class="chip good">Company holiday</span> '+esc(t)+' (not deducted from PTO)</div></div>'}).join('')+
+    bl.map(function(x){return '<div class="item"><div class="grow"><span class="chip bad">Blackout</span> '+esc(x.label)+'</div></div>'}).join('')+
+    outs.map(function(r){return reqLine(r,true)}).join('')+
+    ((!hols.length&&!bl.length&&!outs.length)?'<div class="small muted">Everyone is in. No holidays or blackouts.</div>':'')+'</div></div>';
+  return h;
+}
+/* requests */
+function formVals(id){var f=document.getElementById(id||'reqForm');if(!f)return null;function q(n){var e=f.querySelector('[name='+n+']');return e?e.value:''}return {person:f.querySelector('[name=person]')?q('person'):S.viewer,type:q('type'),start:q('start'),end:q('end'),note:q('note'),portion:q('portion')||'full',hours:q('hours')||'4',fp:q('fp')||'full',lp:q('lp')||'full'}}
+function draftFrom(v){if(!v||!v.start||!v.end||v.end<v.start)return null;
+  var p=person(v.person),ph=p.hours||8,d=bizDays(v.start,v.end),parts=[],H=holSet();
+  function biz(n){var w=dowOf(n);return w!==0&&w!==6&&!H[n]}
+  if(v.start===v.end){if(d){if(v.portion==='am'){d=.5;parts.push('AM')}else if(v.portion==='pm'){d=.5;parts.push('PM')}else if(v.portion==='hours'){var hh=Math.max(.5,Math.min(ph,parseFloat(v.hours)||0));d=Math.round(hh/ph*100)/100;parts.push(hh+' hrs')}}}
+  else{if(v.fp==='pm'&&biz(dn(v.start))){d-=.5;parts.push('first day PM only')}if(v.lp==='am'&&biz(dn(v.end))){d-=.5;parts.push('last day AM only')}}
+  return {id:'draft',person:v.person,start:v.start,end:v.end,type:v.type,days:d,part:parts.join(', '),status:'pending',note:v.note}}
+function previewHTML(v){
+  var d=draftFrom(v);if(!d)return '<p class="muted small">Pick a start and end date to see the math.</p>';
+  if(!d.days)return '<div class="flag warn"><span>Those dates fall on weekends or company holidays. Nothing to deduct.</span></div>';
+  var e=evalReq(d),p=person(d.person),pto=usesPTO(d);
+  var h='<dl class="kv"><dt>Balance on '+fmt(d.start)+'</dt><dd>'+r1(e.b.balance)+' days</dd>'+(e.b.pend?'<dt>Other pending requests</dt><dd>'+r1(-e.b.pend)+'</dd>':'')+'<dt>This request ('+hrs(p,d.days)+')</dt><dd>'+(pto?r1(-d.days):'Unpaid, not deducted')+'</dd><dt class="total">Balance after</dt><dd class="total">'+r1(pto?e.after:e.b.balance-e.b.pend)+' days</dd></dl>';
+  h+='<div class="stack" style="margin-top:12px">'+(e.flags.length?e.flags.map(function(f){return '<div class="flag '+f.sev+'"><span>'+esc(f.t)+'</span></div>'}).join(''):'<div class="flag good"><span>No flags. Notice, balance and blackout dates all check out.</span></div>')+'</div>';
+  h+='<p class="small muted" style="margin:10px 0 0">'+r1(d.days)+' working day'+(d.days===1?'':'s')+' counted'+(d.part?' ('+esc(d.part)+')':'')+'. Weekends and company holidays are excluded.</p>';
+  return h;
+}
+function portHidden(v){var single=!!v.start&&v.start===v.end;return {single:!single,multi:!v.start||single,hours:!(single&&v.portion==='hours')}}
+function togglePortions(v){var x=portHidden(v),a=document.getElementById('portSingle'),b=document.getElementById('portMulti'),c=document.getElementById('hoursWrap');if(a)a.hidden=x.single;if(b)b.hidden=x.multi;if(c)c.hidden=x.hours}
+function requestsView(){
+  var v=viewer(),h;
+  if(isAdmin()){h=header('Approvals','Each request shows the balance math and any flags before you decide.');
+    var pend=S.requests.filter(function(r){return r.status==='pending'});
+    h+='<h2 style="margin-bottom:12px">Waiting for you ('+pend.length+')</h2>'+(pend.length?pend.map(approvalCard).join(''):'<div class="card tint"><p class="muted" style="margin:0">All caught up.</p></div>');
+    var done=S.requests.filter(function(r){return r.status!=='pending'&&r.start>='2026-11-01'}).sort(function(a,b){return a.start<b.start?1:-1});
+    h+='<h2 style="margin:24px 0 12px">Recent decisions</h2><div class="card"><div class="list">'+done.slice(0,10).map(function(r){return reqLine(r,true)}).join('')+'</div></div>';
+  } else {h=header('Request time off','Check your balance and flags before you send.');
+    h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">'+formCard(false)+'<div class="card tint" id="reqPreview"><h3>Balance check</h3><div style="margin-top:10px">'+previewHTML(ui.form||defaultForm(v.id))+'</div></div></div>';
+    var mine=S.requests.filter(function(r){return r.person===v.id}).sort(function(a,b){return a.start<b.start?1:-1});
+    h+='<h2 style="margin:24px 0 12px">My requests</h2><div class="card"><div class="list">'+mine.map(function(r){return reqLine(r,false).replace('</div></div>','</div>'+((r.status==='pending'||(r.status==='approved'&&r.start>TODAY))?'<button class="btn small danger" data-a="cancel" data-v="'+r.id+'">Cancel</button>':'')+'</div>')}).join('')+'</div></div>';
+  }
+  return h;
+}
+function defaultForm(pid){return {person:pid,type:'planned',start:ui.prefill||'',end:ui.prefillEnd||ui.prefill||'',note:'',portion:'full',hours:'4',fp:'full',lp:'full'}}
+function formCard(admin){
+  var f=ui.form||defaultForm(admin?'gail':S.viewer),x=portHidden(f);
+  function opt(val,cur,label){return '<option value="'+val+'" '+(val===cur?'selected':'')+'>'+label+'</option>'}
+  return '<form class="card" id="reqForm" autocomplete="off"><div class="form-grid">'+
+    (admin?'<label>Who<select name="person">'+S.people.filter(function(p){return p.role!=='admin'}).map(function(p){return '<option value="'+p.id+'" '+(p.id===f.person?'selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select></label>':'')+
+    '<label>Type<select name="type">'+Object.keys(TYPE).filter(function(k){return k!=='ooo'}).map(function(k){return '<option value="'+k+'" '+(k===f.type?'selected':'')+'>'+TYPE[k]+'</option>'}).join('')+'</select></label>'+
+    '<label>First day<input type="date" name="start" value="'+f.start+'"></label><label>Last day<input type="date" name="end" value="'+f.end+'"></label></div>'+
+    '<div class="form-grid" id="portSingle" style="margin-top:12px" '+(x.single?'hidden':'')+'><label>Part of the day<select name="portion">'+opt('full',f.portion,'Whole day')+opt('am',f.portion,'Morning only (half day)')+opt('pm',f.portion,'Afternoon only (half day)')+opt('hours',f.portion,'Specific number of hours')+'</select></label><label id="hoursWrap" '+(x.hours?'hidden':'')+'>Hours off<input type="number" name="hours" min="0.5" max="12" step="0.5" value="'+esc(f.hours)+'"></label></div>'+
+    '<div class="form-grid" id="portMulti" style="margin-top:12px" '+(x.multi?'hidden':'')+'><label>First day<select name="fp">'+opt('full',f.fp,'Whole day')+opt('pm',f.fp,'Afternoon only (half day)')+'</select></label><label>Last day<select name="lp">'+opt('full',f.lp,'Whole day')+opt('am',f.lp,'Morning only (half day)')+'</select></label></div>'+
+    '<label style="margin-top:12px">Note (optional)<textarea name="note" placeholder="Anything Jamie should know, such as coverage or handover.">'+esc(f.note)+'</textarea></label>'+
+    (admin?'<div id="reqPreview" class="card tint" style="margin-top:12px">'+previewHTML(f)+'</div>':'')+
+    '<div class="row" style="margin-top:14px"><button type="button" class="btn" data-a="submitreq" data-v="'+(admin?'admin':'self')+'">'+(admin?'Log absence':'Send request')+'</button>'+(admin?'':'<span class="small muted">Handover document due 48 hours before you leave.</span>')+'</div>'+(admin?'':'<p class="small muted" style="margin:10px 0 0">'+INVITE_EMP+'</p>')+'</form>';
+}
+function approvalCard(r){
+  var p=person(r.person),e=evalReq(r),has=e.flags.length>0;
+  return '<div class="card" style="margin-bottom:14px"><div class="row between"><div><div class="eyebrow">'+TYPE[r.type]+(r.sample?' · sample':'')+'</div><h3>'+dot(r.person)+' '+esc(p.name)+' · '+range(r.start,r.end)+'</h3><p class="sub small">'+r.days+' working day'+(r.days===1?'':'s')+' ('+hrs(p,r.days)+')'+(r.note?' · '+esc(r.note):'')+'</p></div></div>'+
+    '<div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><div><div class="eyebrow" style="margin-bottom:6px">The math</div><dl class="kv">'+
+    (p.mode==='monthly'?'<dt>Carried in</dt><dd>'+r1(e.b.opening)+'</dd><dt>Accrued by '+fmt(r.start)+'</dt><dd>'+r1(e.b.earned)+'</dd><dt>Floating holiday</dt><dd>'+r1(e.b.floating)+'</dd>':'<dt>Annual bank</dt><dd>'+r1(e.b.earned)+'</dd>')+
+    '<dt>Used before then</dt><dd>'+r1(-e.b.used)+'</dd>'+(e.b.pend?'<dt>Other pending</dt><dd>'+r1(-e.b.pend)+'</dd>':'')+'<dt>This request</dt><dd>'+(usesPTO(r)?r1(-r.days):'Unpaid')+'</dd><dt class="total">Balance after</dt><dd class="total">'+r1(usesPTO(r)?e.after:e.b.balance)+'</dd></dl></div>'+
+    '<div><div class="eyebrow" style="margin-bottom:6px">Flags</div><div class="stack">'+(has?e.flags.map(function(f){return '<div class="flag '+f.sev+'"><span>'+esc(f.t)+'</span></div>'}).join(''):'<div class="flag good"><span>No flags.</span></div>')+'</div></div></div>'+
+    (has?'<label style="margin-top:14px">Reason to approve with flags (required)<textarea id="why-'+r.id+'" placeholder="Documented emergency, coverage arranged, or similar."></textarea></label>':'')+
+    '<div class="row" style="margin-top:14px"><button class="btn" data-a="approve" data-v="'+r.id+'">Approve and send invite</button><button class="btn danger" data-a="deny" data-v="'+r.id+'">Deny</button></div><p class="small muted" style="margin:10px 0 0">'+INVITE_APPR+'</p></div>';
+}
+/* goals */
+var GSTAT=['Not started','On track','At risk','Done'];
+function goalCard(g,adminView){
+  var open=ui.openGoal===g.id,own=g.person===S.viewer;
+  var h='<div class="card" style="margin-bottom:12px"><div class="row between"><div class="grow" style="min-width:200px"><div class="row" style="gap:8px">'+chipFor(g.status)+(g.sample?'<span class="chip plain">Sample</span>':'')+'<span class="small muted">Target '+fmtY(g.target)+'</span></div><h3 style="margin-top:6px">'+esc(g.title)+'</h3></div><button class="btn small ghost" data-a="opengoal" data-v="'+g.id+'">'+(open?'Close':'Open')+'</button></div>';
+  if(open){
+    h+='<p style="margin:10px 0 4px">'+esc(g.desc)+'</p><p class="small muted" style="margin:0"><strong>Success measure:</strong> '+esc(g.measure)+'</p>';
+    if(g.status==='approved'||g.updates.length){
+      h+='<div class="eyebrow" style="margin:14px 0 6px">Progress updates</div><div class="list">'+(g.updates.length?g.updates.map(function(u){return '<div class="item"><div class="grow small">'+fmt(u.date)+' · <span class="chip '+(u.status==='At risk'?'bad':u.status==='Done'?'good':'plain')+'">'+esc(u.status)+'</span> '+esc(u.text)+'</div></div>'}).join(''):'<div class="small muted">No updates yet.</div>')+'</div>';
+      if(g.status==='approved'&&own)h+='<div class="form-grid" style="margin-top:10px"><label>Status<select id="us-'+g.id+'">'+GSTAT.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select></label><label style="grid-column:1/-1">Update<textarea id="ut-'+g.id+'" placeholder="What changed since the last update?"></textarea></label></div><button class="btn small" style="margin-top:8px" data-a="addupdate" data-v="'+g.id+'">Add update</button>';
+    }
+    h+='<div class="eyebrow" style="margin:16px 0 6px">Comments between '+esc(person(g.person).short)+' and Jamie</div><div class="list">'+(g.comments.length?g.comments.map(function(c){return '<div class="item"><div class="grow small"><strong>'+esc(person(c.by).short)+'</strong> · '+fmt(c.date)+'<div>'+esc(c.text)+'</div></div></div>'}).join(''):'<div class="small muted">No comments yet.</div>')+'</div>'+
+      '<label style="margin-top:10px">Add a comment<textarea id="ct-'+g.id+'" placeholder="Write a reply"></textarea></label><button class="btn small ghost" style="margin-top:8px" data-a="addcomment" data-v="'+g.id+'">Post comment</button>';
+    var acts='';
+    if(own&&(g.status==='draft'||g.status==='changes'))acts+='<button class="btn small" data-a="submitgoal" data-v="'+g.id+'">Submit for approval</button><button class="btn small danger" data-a="delgoal" data-v="'+g.id+'">Delete</button>';
+    if(isAdmin()&&g.status==='submitted')acts+='<button class="btn small" data-a="approvegoal" data-v="'+g.id+'">Approve goal</button><button class="btn small danger" data-a="changegoal" data-v="'+g.id+'">Request changes</button>';
+    if(acts)h+='<div class="row" style="margin-top:14px">'+acts+'</div>';
+  }
+  return h+'</div>';
+}
+function goalsView(){
+  var v=viewer(),c=S.cycle,h=header('Goals '+c.year,isAdmin()?'Approve each person\'s annual goals, follow progress and review check-ins.':'Only you and Jamie can see your goals.');
+  var pid=isAdmin()?(ui.goalPerson||'gail'):v.id,p=person(pid);
+  h+='<div class="card tint" style="margin-bottom:16px"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div><div class="eyebrow">Goals due</div><strong>'+fmtY(c.deadline)+'</strong></div><div><div class="eyebrow">Mid-year check-in</div><strong>'+range(c.ciOpen,c.ciClose)+'</strong></div><div><div class="eyebrow">Visible to</div><strong>'+(isAdmin()?'You and the employee':'You and Jamie')+'</strong></div></div></div>';
+  if(isAdmin()){h+='<div class="row" style="margin-bottom:12px;gap:6px;flex-wrap:wrap">'+S.people.filter(function(x){return x.role!=='admin'}).map(function(x){var n=S.goals.filter(function(g){return g.person===x.id&&g.status==='submitted'}).length;return '<button class="btn small '+(x.id===pid?'':'ghost')+'" data-a="goalperson" data-v="'+x.id+'">'+esc(x.short)+(n?' ('+n+')':'')+'</button>'}).join('')+'</div>'}
+  var mine=S.goals.filter(function(g){return g.person===pid&&g.cycle===c.year});
+  h+='<div class="row between" style="margin-bottom:10px"><h2>'+(isAdmin()?esc(p.name)+'\'s goals':'My goals')+'</h2>'+(!isAdmin()?'<button class="btn small" data-a="togglegoalform">'+(ui.addGoal?'Cancel':'Add a goal')+'</button>':'')+'</div>';
+  if(ui.addGoal&&!isAdmin())h+=goalForm();
+  h+=mine.length?mine.map(function(g){return goalCard(g)}).join(''):'<div class="card tint"><p class="muted" style="margin:0">'+(isAdmin()?esc(p.short)+' has not added goals yet.':'No goals yet. Add one, or attach a document below.')+'</p></div>';
+  var files=S.files.filter(function(f){return f.person===pid});
+  h+='<div class="card" style="margin-top:16px"><h3>Goals document</h3><p class="sub small">Attach a PDF or Word file instead of, or along with, the form.</p><div class="list" style="margin:8px 0">'+(files.length?files.map(function(f){return '<div class="item"><div class="grow small">'+esc(f.name)+' · '+fmt(f.date)+'</div></div>'}).join(''):'<div class="small muted">Nothing attached.</div>')+'</div>'+(!isAdmin()?'<label>Choose a file<input type="file" id="goalfile" accept=".pdf,.doc,.docx"></label>':'')+'</div>';
+  var ci=S.checkins[pid];
+  h+='<div class="card" style="margin-top:16px"><div class="row between"><div><h3>Mid-year check-in</h3><p class="sub small">Opens '+fmtY(c.ciOpen)+'. Preview shown for the demo.</p></div>'+(ci&&ci.submitted?(ci.ack?'<span class="chip good">Acknowledged</span>':'<span class="chip warn">Waiting for Jamie</span>'):'<span class="chip plain">Not submitted</span>')+'</div>'+
+    (ci&&ci.submitted?'<p style="margin:10px 0">'+esc(ci.text)+'</p>':(!isAdmin()?'<label style="margin-top:10px">Reflection<textarea id="citext" placeholder="How are the goals going? What is blocking you? What changed?"></textarea></label><button class="btn small" style="margin-top:8px" data-a="submitci">Submit check-in</button>':'<p class="muted small">Nothing submitted yet.</p>'))+
+    (isAdmin()&&ci&&ci.submitted&&!ci.ack?'<button class="btn small" data-a="ackci" data-v="'+pid+'">Acknowledge</button>':'')+'</div>';
+  return h;
+}
+function goalForm(){return '<form class="card tint" id="goalForm" style="margin-bottom:12px"><div class="form-grid"><label style="grid-column:1/-1">Goal<input name="title" placeholder="One clear sentence"></label><label style="grid-column:1/-1">Description<textarea name="desc" placeholder="What will be different when this is done?"></textarea></label><label>Success measure<input name="measure" placeholder="How will Jamie know?"></label><label>Target date<input type="date" name="target"></label></div><div class="row" style="margin-top:12px"><button type="button" class="btn small" data-a="savegoal">Save as draft</button></div></form>'}
+/* policies */
+function policiesView(){
+  var h=header('Leave policy','Read it here or download a copy.');
+  h+='<div class="stack">'+S.policies.map(function(p){return '<div class="card"><div class="row between"><div><div class="eyebrow">'+(p.current?'Current version':'Earlier version')+'</div><h3>'+esc(p.title)+'</h3><p class="sub small">Effective '+fmtY(p.eff)+(p.rev?' · revised '+fmtY(p.rev):'')+' · '+esc(p.file)+'</p></div>'+(p.current?'<span class="chip good">Current</span>':'')+'</div><div class="row" style="margin-top:12px"><button class="btn small" data-a="viewpolicy">View</button><button class="btn small ghost" disabled title="Download is switched on in the real build">Download PDF</button><span class="small muted">Download is part of the real build.</span></div></div>'}).join('')+'</div>';
+  if(isAdmin())h+='<div class="card" style="margin-top:16px"><h3>Upload a new version</h3><p class="sub small">The new file becomes current and the old one moves to history. Accrual rules are edited separately in Setup.</p><label style="margin-top:10px">Choose a file<input type="file" id="polfile" accept=".pdf,.doc,.docx"></label></div>';
+  return h;
+}
+function policyModal(){
+  return '<div class="overlay" data-a="closemodal"><div class="modal" role="dialog" aria-modal="true" aria-label="Leave policy" data-stop="1"><div class="row between"><h2>Leave policy summary</h2><button class="btn small ghost" data-a="closemodal">Close</button></div>'+
+  '<div class="stack small" style="margin-top:14px"><div><div class="eyebrow">Paid time off</div>Direct hires earn 10 days a year at 0.83 days a month, usable after 90 days. One extra day per completed year, up to 15. Up to 5 unused days carry over.</div>'+
+  '<div><div class="eyebrow">Holidays</div>Company holidays are not PTO. Some weekends include one extra paid day. One floating holiday a year, requested 14 days ahead, expires December 31.</div>'+
+  '<div><div class="eyebrow">Notice</div>1 to 5 days: 2 weeks. 6 to 10 days: 4 weeks. More than 10 consecutive days: 6 weeks. Written approval from Jamie.</div>'+
+  '<div><div class="eyebrow">Blackout periods</div>No time off in June or September, during YPO chapter events and trainings, or while Jamie is traveling, except documented emergencies.</div>'+
+  '<div><div class="eyebrow">Handover</div>A handover document and a live handover meeting at least 48 hours before leaving.</div>'+
+  '<p class="muted" style="margin:0">This is a short summary for the prototype. The real build shows the full PDF.</p></div></div></div>';
+}
+/* setup */
+function setupView(){
+  var h=header('Setup','The rules the engine reads. Change a number and every balance updates.');
+  h+='<div class="card"><h3>Accrual rules</h3><p class="sub small" style="margin-bottom:8px">One row per person.</p><div class="scroll-x"><table class="stackable"><thead><tr><th>Person</th><th>Type</th><th>Days per month or bank</th><th>Hours per day</th><th>Usable from</th><th>Carryover cap</th></tr></thead><tbody>'+
+    S.people.filter(function(p){return p.role!=='admin'}).map(function(p){return '<tr><td data-l="Person">'+dot(p.id)+' '+esc(p.name)+'</td><td data-l="Type">'+esc(p.type)+'</td><td data-l="Rate"><input type="number" step="0.01" min="0" data-a-input="rule" data-p="'+p.id+'" data-k="'+(p.mode==='bank'?'bank':'perMonth')+'" value="'+(p.mode==='bank'?p.bank:p.perMonth)+'" style="max-width:90px"></td><td data-l="Hours"><input type="number" step="0.5" min="1" data-a-input="rule" data-p="'+p.id+'" data-k="hours" value="'+p.hours+'" style="max-width:80px"></td><td data-l="Usable from"><input type="date" data-a-input="rule" data-p="'+p.id+'" data-k="usableFrom" value="'+p.usableFrom+'"></td><td data-l="Cap"><input type="number" step="0.5" min="0" data-a-input="rule" data-p="'+p.id+'" data-k="cap" value="'+(p.cap||0)+'" style="max-width:80px"></td></tr>'}).join('')+'</tbody></table></div></div>';
+  h+='<div class="grid" style="margin-top:16px"><div class="card"><h3>Blackout dates</h3><p class="sub small">Requests that touch these dates are flagged for extra approval.</p><div class="list" style="margin:8px 0">'+S.blackouts.map(function(b){return '<div class="item"><div class="grow small"><span class="chip bad">'+(b.kind==='month'?'Every '+MONL[b.month]:range(b.start,b.end))+'</span> '+esc(b.label)+'</div><button class="btn small danger" data-a="delblackout" data-v="'+b.id+'">Remove</button></div>'}).join('')+'</div>'+
+    '<form id="blkForm" class="stack"><label>Reason<input name="label" placeholder="CD Roundtable, ALO, Jamie travel"></label><div class="form-grid"><label>From<input type="date" name="start"></label><label>To<input type="date" name="end"></label></div><div><button type="button" class="btn small" data-a="addblackout">Add blackout</button></div></form></div>'+
+    '<div class="card"><h3>Company holidays</h3><p class="sub small">Not deducted from PTO.</p><div class="list" style="margin:8px 0;max-height:300px;overflow:auto">'+S.holidays.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(x){return '<div class="item"><div class="grow small">'+fmtY(x.date)+' · '+esc(x.label)+'</div><button class="btn small danger" data-a="delholiday" data-v="'+x.id+'">Remove</button></div>'}).join('')+'</div>'+
+    '<form id="holForm" class="form-grid"><label>Name<input name="label" placeholder="Holiday name"></label><label>Date<input type="date" name="date"></label></form><div style="margin-top:10px"><button type="button" class="btn small" data-a="addholiday">Add holiday</button></div></div></div>';
+  h+='<div class="grid" style="margin-top:16px"><div class="card"><h3>Goal cycle</h3><div class="form-grid" style="margin-top:8px"><label>Goals due<input type="date" data-a-input="cycle" data-k="deadline" value="'+S.cycle.deadline+'"></label><label>Check-in opens<input type="date" data-a-input="cycle" data-k="ciOpen" value="'+S.cycle.ciOpen+'"></label><label>Check-in closes<input type="date" data-a-input="cycle" data-k="ciClose" value="'+S.cycle.ciClose+'"></label></div></div></div>';
+  h+='<div class="row" style="margin-top:20px"><button class="btn small ghost" data-a="reset">Reset demo data</button></div>';
+  return h;
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(isAdmin()===false&&ui.tab==='setup')ui.tab='home';
+  var main=document.getElementById('main'),html={home:homeView,calendar:calView,requests:requestsView,goals:goalsView,policies:policiesView,setup:setupView}[ui.tab]();
+  main.innerHTML=html;nav();
+  document.getElementById('overlay').innerHTML=ui.modal==='policy'?policyModal():ui.modal==='ooo'?oooModal():(ui.menu?menuHTML():'');
+}
+function oooModal(){var o=ui.ooo||{start:'',end:''},e2=o.end||o.start,x=portHidden({start:o.start,end:e2,portion:'full'});
+  return '<div class="overlay" data-a="closemodal"><div class="modal" role="dialog" aria-modal="true" aria-label="Out of office" data-stop="1"><div class="row between"><h2>Out of office</h2><button class="btn small ghost" data-a="closemodal">Close</button></div><p class="sub small">Let the team know when you will be out of pocket. No balance or approval needed.</p>'+
+  '<form id="oooForm" autocomplete="off" style="margin-top:14px"><div class="form-grid"><label>First day<input type="date" name="start" value="'+o.start+'"></label><label>Last day<input type="date" name="end" value="'+e2+'"></label></div>'+
+  '<div class="form-grid" id="portSingle" style="margin-top:12px" '+(x.single?'hidden':'')+'><label>Part of the day<select name="portion"><option value="full">Whole day</option><option value="am">Morning only</option><option value="pm">Afternoon only</option><option value="hours">Specific hours</option></select></label><label id="hoursWrap" hidden>Hours<input type="number" name="hours" min="0.5" max="12" step="0.5" value="4"></label></div>'+
+  '<div class="form-grid" id="portMulti" style="margin-top:12px" '+(x.multi?'hidden':'')+'><label>First day<select name="fp"><option value="full">Whole day</option><option value="pm">Afternoon only</option></select></label><label>Last day<select name="lp"><option value="full">Whole day</option><option value="am">Morning only</option></select></label></div>'+
+  '<label style="margin-top:12px">Note for the invite (optional)<textarea name="note" placeholder="YPO event, travel, appointment. Who to contact."></textarea></label>'+
+  '<label style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;font-size:.84rem;margin-top:12px"><input type="checkbox" name="blk" style="width:auto"> Also add these dates as a blackout (YPO event or business travel)</label>'+
+  '<div class="row" style="margin-top:14px"><button type="button" class="btn" data-a="sendooo">Send invite</button></div><p class="small muted" style="margin:10px 0 0">'+INVITE_OOO+'</p></form></div></div>'}
+function afterBal(r){var p=person(r.person);if(p.role==='admin')return null;if(r.status==='pending'){var e=evalReq(r);return usesPTO(r)?e.after:e.b.balance-e.b.pend}return bal(p,dn(r.start)).balance}
+function outlookHTML(){
+  var from=dn(TODAY),to=from+183,list=whoIsOut(from,to).sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0}),last='',rows='';
+  list.forEach(function(r){var st=r.start<TODAY?TODAY:r.start,m=MONL[+st.slice(5,7)-1]+' '+st.slice(0,4),p=person(r.person),ab=afterBal(r);
+    if(m!==last){rows+='<tr><td colspan="6" style="font-family:var(--display);font-size:1.05rem;background:var(--surface)">'+m+'</td></tr>';last=m}
+    rows+='<tr><td data-l="Who">'+dot(r.person)+' '+esc(p.short)+'</td><td data-l="Dates">'+range(r.start,r.end)+'</td><td data-l="Type">'+TYPE[r.type]+'</td><td data-l="Days">'+(r.type==='ooo'?'—':r1(r.days)+(r.part?' ('+esc(r.part)+')':''))+'</td><td data-l="Balance after">'+(ab==null?'—':'<strong'+(ab<0?' style="color:var(--bad)"':'')+'>'+r1(ab)+' days</strong>')+'</td><td data-l="Status">'+(r.type==='ooo'?'<span class="chip good">Invite sent</span>':chipFor(r.status))+'</td></tr>'});
+  return '<div class="card" style="margin-bottom:16px"><h3>Who is out in the coming months</h3><p class="sub small" style="margin-bottom:10px">The next six months, with each person\'s balance after that time off.</p>'+(rows?'<div class="scroll-x"><table class="stackable"><thead><tr><th>Who</th><th>Dates</th><th>Type</th><th>Days</th><th>Balance after</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted small" style="margin:0">No one is out in the next six months.</p>')+'</div>'}
+function menuHTML(){return '<div class="drawer-wrap" data-a="closemenu"><nav class="drawer" role="dialog" aria-modal="true" aria-label="Menu"><div class="row between"><div class="eyebrow">Menu</div><button class="btn small ghost" data-a="closemenu">Close</button></div>'+tabs().map(function(x){var n=(x[0]==='requests'&&isAdmin()?pendingCount():0)+(x[0]==='goals'&&isAdmin()?goalsWaiting():0);return '<button class="nav-btn" data-a="tab" data-v="'+x[0]+'" '+(ui.tab===x[0]?'aria-current="page"':'')+'><span>'+x[1]+'</span>'+(n?'<span class="badge">'+n+'</span>':'')+'</button>'}).join('')+'</nav></div>'}
+function go(tab){ui.tab=tab;ui.form=null;ui.menu=false;render();window.scrollTo(0,0)}
+
+/* ---------- actions ---------- */
+var A={
+  tab:function(el){go(el.dataset.v)},
+  calprev:function(){ui.calM--;if(ui.calM<0){ui.calM=11;ui.calY--}render()},
+  calnext:function(){ui.calM++;if(ui.calM>11){ui.calM=0;ui.calY++}render()},
+  selday:function(el){var d=el.dataset.v;if(!ui.awaitEnd){ui.selA=d;ui.selB=d;ui.awaitEnd=true}else{ui.selB=d;if(ui.selB<ui.selA){var t=ui.selA;ui.selA=ui.selB;ui.selB=t}ui.awaitEnd=false}render()},
+  clearsel:function(){ui.selA=null;ui.selB=null;ui.awaitEnd=false;render()},
+  reqday:function(){var r=selRange()||[TODAY,TODAY];if(isAdmin()){ui.ooo={start:r[0],end:r[1]};ui.modal='ooo';render();return}
+ui.prefill=r[0];ui.prefillEnd=r[1];ui.form=null;ui.menu=false;ui.tab='requests';render();window.scrollTo(0,0)},
+  oooopen:function(){ui.ooo={start:'',end:''};ui.modal='ooo';render()},
+  sendooo:function(){var v=formVals('oooForm'),d=draftFrom(v);
+    if(!d){toast('Pick a start date and an end date that is the same or later.');return}
+    var bl=document.getElementById('oooForm').querySelector('[name=blk]').checked;
+    var r={id:uid(),person:'jamie',start:v.start,end:v.end,type:'ooo',days:d.days,part:d.part,status:'approved',invite:true,note:v.note,by:'jamie',reason:'',sample:false};
+    S.requests.push(r);log('Calendar','everyone appropriate','Out-of-office invite for Jamie, '+range(r.start,r.end)+(r.part?' ('+r.part+')':'')+'.');
+    if(bl)S.blackouts.push({id:uid(),kind:'range',start:v.start,end:v.end,label:'Jamie out of office'+(v.note?': '+v.note:'')});
+    ui.modal=null;ui.ooo=null;save();render();toast('Invite sent to everyone appropriate.')},
+  menu:function(){ui.menu=true;render()},
+  closemenu:function(){ui.menu=false;render()},
+  submitreq:function(el){
+    var v=formVals(),d=draftFrom(v);if(!d){toast('Pick a start date and an end date that is the same or later.');return}
+    if(!d.days){toast('Those dates have nothing to deduct.');return}
+    var admin=el.dataset.v==='admin';
+    var r={id:uid(),person:v.person,start:v.start,end:v.end,type:v.type,days:d.days,part:d.part,status:admin?'approved':'pending',invite:admin&&v.type!=='sick'&&v.type!=='unplanned',note:v.note,by:S.viewer,reason:'',sample:false};
+    S.requests.push(r);
+    if(admin){log('Email',person(r.person).short,'Absence logged for '+range(r.start,r.end)+(r.part?' ('+r.part+')':'')+'.');toast('Absence logged.')}
+    else{log('Email','Jamie',person(r.person).short+' requested '+range(r.start,r.end)+(r.part?' ('+r.part+')':'')+'.');toast('Request sent to Jamie.')}
+    ui.form=null;ui.prefill='';ui.prefillEnd='';save();render();
+  },
+  cancel:function(el){var r=S.requests.filter(function(x){return x.id===el.dataset.v})[0];if(r){r.status='cancelled';r.invite=false;log('Calendar','everyone appropriate','Out-of-office event removed for '+range(r.start,r.end)+'.');save();render();toast('Request cancelled.')}},
+  approve:function(el){
+    var r=S.requests.filter(function(x){return x.id===el.dataset.v})[0],e=evalReq(r),why=document.getElementById('why-'+r.id);
+    if(e.flags.length&&(!why||!why.value.trim())){toast('Add a reason to approve a flagged request.');if(why)why.focus();return}
+    r.status='approved';r.invite=true;r.reason=why?why.value.trim():'';
+    var p=person(r.person);log('Calendar','everyone appropriate','All-day out-of-office for '+p.short+', '+range(r.start,r.end)+'.');log('Email',p.short,'Approved: '+range(r.start,r.end)+'. New balance '+r1(e.after)+' days.');
+    save();render();toast('Approved. Calendar invite goes to everyone appropriate, and '+p.short+' is emailed.');
+  },
+  deny:function(el){var r=S.requests.filter(function(x){return x.id===el.dataset.v})[0];r.status='denied';var p=person(r.person);log('Email',p.short,'Not approved: '+range(r.start,r.end)+'.');save();render();toast('Denied. '+p.short+' will be emailed.')},
+  opengoal:function(el){ui.openGoal=ui.openGoal===el.dataset.v?null:el.dataset.v;render()},
+  goalperson:function(el){ui.goalPerson=el.dataset.v;ui.openGoal=null;render()},
+  togglegoalform:function(){ui.addGoal=!ui.addGoal;render()},
+  savegoal:function(){var f=document.getElementById('goalForm'),t=f.title.value.trim();if(!t){toast('Give the goal a title.');return}
+    S.goals.push({id:uid(),person:S.viewer,cycle:S.cycle.year,title:t,desc:f.desc.value.trim()||'No description yet.',measure:f.measure.value.trim()||'To be agreed with Jamie',target:f.target.value||S.cycle.deadline,status:'draft',sample:false,updates:[],comments:[]});
+    ui.addGoal=false;save();render();toast('Saved as a draft.')},
+  submitgoal:function(el){var g=gGet(el.dataset.v);g.status='submitted';log('Email','Jamie',person(g.person).short+' submitted a goal: '+g.title);save();render();toast('Sent to Jamie for approval.')},
+  delgoal:function(el){S.goals=S.goals.filter(function(g){return g.id!==el.dataset.v});save();render()},
+  approvegoal:function(el){var g=gGet(el.dataset.v);g.status='approved';log('Email',person(g.person).short,'Goal approved: '+g.title);save();render();toast('Goal approved.')},
+  changegoal:function(el){var g=gGet(el.dataset.v),t=document.getElementById('ct-'+g.id);if(!t||!t.value.trim()){toast('Write what should change in the comment box first.');if(t)t.focus();return}
+    g.comments.push({by:S.viewer,date:TODAY,text:t.value.trim()});g.status='changes';log('Email',person(g.person).short,'Changes requested on: '+g.title);save();render();toast('Sent back with your comment.')},
+  addcomment:function(el){var g=gGet(el.dataset.v),t=document.getElementById('ct-'+g.id);if(!t.value.trim())return;g.comments.push({by:S.viewer,date:TODAY,text:t.value.trim()});log('Email',S.viewer==='jamie'?person(g.person).short:'Jamie','New comment on: '+g.title);save();render()},
+  addupdate:function(el){var g=gGet(el.dataset.v),t=document.getElementById('ut-'+g.id),s=document.getElementById('us-'+g.id);if(!t.value.trim()){toast('Write a short update.');return}g.updates.unshift({date:TODAY,status:s.value,text:t.value.trim()});save();render();toast('Update added.')},
+  submitci:function(){var t=document.getElementById('citext').value.trim();if(!t){toast('Write a short reflection first.');return}S.checkins[S.viewer]={text:t,submitted:true,ack:false};log('Email','Jamie',person(S.viewer).short+' submitted a mid-year check-in.');save();render();toast('Check-in sent to Jamie.')},
+  ackci:function(el){S.checkins[el.dataset.v].ack=true;save();render()},
+  viewpolicy:function(){ui.modal='policy';render()},
+  closemodal:function(el,e){if(e.target.closest('[data-stop]')&&!el.classList.contains('btn'))return;ui.modal=null;render()},
+  addblackout:function(){var f=document.getElementById('blkForm'),l=f.label.value.trim();if(!l||!f.start.value||!f.end.value||f.end.value<f.start.value){toast('Add a reason and a valid date range.');return}
+    S.blackouts.push({id:uid(),kind:'range',start:f.start.value,end:f.end.value,label:l});save();render();toast('Blackout added. New requests will be flagged.')},
+  delblackout:function(el){S.blackouts=S.blackouts.filter(function(b){return b.id!==el.dataset.v});save();render()},
+  addholiday:function(){var f=document.getElementById('holForm');if(!f.label.value.trim()||!f.date.value){toast('Add a name and a date.');return}S.holidays.push({id:uid(),date:f.date.value,label:f.label.value.trim()});save();render()},
+  delholiday:function(el){S.holidays=S.holidays.filter(function(h){return h.id!==el.dataset.v});save();render()},
+  reset:function(){S=seed();ui.form=null;save();render();toast('Demo data reset.')}
+};
+function gGet(id){return S.goals.filter(function(g){return g.id===id})[0]}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el||el.disabled)return;var fn=A[el.dataset.a];if(!fn)return;
+  if((el.classList.contains('overlay')||el.classList.contains('drawer-wrap'))&&e.target!==el)return;fn(el,e)});
+document.addEventListener('input',function(e){
+  var of=e.target.closest('#oooForm');if(of){togglePortions(formVals('oooForm'));return}
+  var f=e.target.closest('#reqForm');if(f){var v=formVals();ui.form=v;togglePortions(v);var pv=document.getElementById('reqPreview');if(pv){if(v.person&&isAdmin())pv.innerHTML=previewHTML(v);else pv.innerHTML='<h3>Balance check</h3><div style="margin-top:10px">'+previewHTML(v)+'</div>'}return}
+  var t=e.target;if(t.dataset&&t.dataset.aInput==='rule'&&t.value!==''){var p=person(t.dataset.p),k=t.dataset.k;p[k]=(k==='usableFrom')?t.value:parseFloat(t.value);save()}
+  if(t.dataset&&t.dataset.aInput==='cycle'&&t.value){S.cycle[t.dataset.k]=t.value;save()}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='scheme'){var cp=t.value.split(':');S.bg=cp[0];S.scheme=cp[1];applyScheme();save();return}
+  if(t.id==='viewer'){S.viewer=t.value;ui.form=null;ui.goalPerson=null;ui.openGoal=null;if(!isAdmin()&&ui.tab==='setup')ui.tab='home';save();render();return}
+  if(t.dataset&&(t.dataset.aInput==='rule'||t.dataset.aInput==='cycle')){render();return}
+  if(t.id==='goalfile'&&t.files[0]){S.files.push({person:S.viewer,name:t.files[0].name,date:TODAY});log('Email','Jamie',person(S.viewer).short+' attached a goals document.');save();render();toast('Document attached.')}
+  if(t.id==='polfile'&&t.files[0]){S.policies.forEach(function(p){p.current=false});S.policies.unshift({id:uid(),title:'Leave Policy for Philippines-Based Team Members',eff:TODAY,rev:'',file:t.files[0].name,current:true});save();render();toast('New version is now current.')}
+});
+function cycleScheme(dir){var el=document.getElementById('scheme');if(!el)return;var n=el.options.length;el.selectedIndex=(el.selectedIndex+dir+n)%n;el.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;var t=e.target,tag=t&&t.tagName;
+  if(t&&t.id==='scheme'||(tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'&&!(t&&t.isContentEditable))){e.preventDefault();cycleScheme(e.key==='ArrowRight'?1:-1)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(ui.modal||ui.menu)){ui.modal=null;ui.menu=false;render()}});
+load();applyScheme();render();
+
+})();
+</script>
+
+</html>
