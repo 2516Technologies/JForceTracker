@@ -160,7 +160,7 @@ th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut
 <script>
 (function(){
 'use strict';
-var KEY='jf-leave-proto-v2', TODAY='2026-12-15';
+var KEY='jf-leave-proto-v3', TODAY='2026-12-15';
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -182,7 +182,7 @@ function seed(){
     {id:'gail',name:'Gail Gonzales',short:'Gail',role:'employee',title:'Virtual Executive Assistant',type:'Direct hire, part time',mode:'monthly',perMonth:0.42,accrualStart:'2026-05-01',usableFrom:'2026-07-30',hours:5,floating:1,cap:2.5,color:'--p-gail'},
     {id:'ace',name:'Ace Reyes',short:'Ace',role:'employee',title:'Direct hire, full time',type:'Direct hire, full time',mode:'monthly',perMonth:0.83,accrualStart:'2026-06-01',usableFrom:'2026-08-30',hours:8,floating:1,cap:5,color:'--p-ace'},
     {id:'laura',name:'Laura',short:'Laura',role:'employee',title:'Contractor (1099)',type:'1099, annual bank',mode:'bank',bank:10,usableFrom:'2026-01-01',hours:8,floating:0,cap:0,color:'--p-laura'},
-    {id:'lesley',name:'Lesley',short:'Lesley',role:'employee',title:'Contractor (1099)',type:'1099, annual bank',mode:'bank',bank:10,usableFrom:'2026-01-01',hours:8,floating:0,cap:0,color:'--p-lesley'}
+    {id:'lesley',name:'Lesley Phibbs',short:'Lesley',role:'employee',title:'Contractor (1099)',type:'1099, annual bank',mode:'bank',bank:10,usableFrom:'2026-01-01',hours:8,floating:0,cap:0,color:'--p-lesley'}
   ];
   function R(p,s,e,t,d,o){o=o||{};return {id:uid(),person:p,start:s,end:e,type:t,days:d,status:o.status||'approved',invite:o.invite!==false,note:o.note||'',by:o.by||'',reason:o.reason||'',sample:!!o.sample}}
   var Q=[
@@ -207,8 +207,8 @@ function seed(){
     R('lesley','2027-09-13','2027-09-15','planned',3,{status:'pending',invite:false,note:'Sample request for the demo',sample:true}),
     R('ace','2026-12-28','2026-12-28','planned',1,{status:'pending',invite:false,note:'Sample request for the demo',sample:true})
   ];
-  var H=[['2026-11-26','Thanksgiving'],['2026-11-27','Thanksgiving weekend day'],['2026-12-24','Christmas Eve'],['2026-12-25','Christmas Day'],['2026-12-26','Day after Christmas'],['2026-12-31','New Year\'s Eve'],
-    ['2027-01-01','New Year\'s Day'],['2027-05-31','Memorial Day'],['2027-07-04','Independence Day'],['2027-09-06','Labor Day'],['2027-11-25','Thanksgiving'],['2027-12-24','Christmas Eve'],['2027-12-25','Christmas Day'],['2027-12-26','Day after Christmas'],['2027-12-31','New Year\'s Eve']
+  var H=[['2026-11-26','Thanksgiving'],['2026-12-24','Christmas Eve'],['2026-12-25','Christmas Day'],['2026-12-26','Day after Christmas'],['2026-12-31','New Year\'s Eve'],
+    ['2027-01-01','New Year\'s Day'],['2027-05-31','Memorial Day'],['2027-07-02','Independence Day weekend (Fri)'],['2027-07-04','Independence Day (Sunday)'],['2027-07-05','Independence Day observed (Mon)'],['2027-09-06','Labor Day'],['2027-11-25','Thanksgiving'],['2027-12-24','Christmas Eve'],['2027-12-25','Christmas Day'],['2027-12-26','Day after Christmas'],['2027-12-31','New Year\'s Eve']
   ].map(function(h){return {id:uid(),date:h[0],label:h[1]}});
   var B=[
     {id:uid(),kind:'month',month:5,label:'June: YPO annual renewals and year-end chapter activities'},
@@ -220,7 +220,8 @@ function seed(){
     {id:uid(),person:'gail',cycle:2027,title:'Event logistics checklist for chapter events',desc:'A reusable checklist covering venue, speakers, reminders and follow-up.',measure:'Checklist used for every event in Q2',target:'2027-05-31',status:'submitted',sample:true,updates:[],comments:[]},
     {id:uid(),person:'ace',cycle:2027,title:'Document the three processes I run every week',desc:'Short written steps and owners for each, stored where the team can find them.',measure:'Three documents reviewed by Jamie',target:'2027-02-28',status:'submitted',sample:true,updates:[],comments:[]}
   ];
-  return {viewer:'jamie',people:P,requests:Q,holidays:H,blackouts:B,goals:G,files:[],checkins:{},
+  var BR=[{id:uid(),label:'Memorial Day weekend',date:'2027-05-31'},{id:uid(),label:'Labor Day weekend',date:'2027-09-06'},{id:uid(),label:'Thanksgiving weekend',date:'2027-11-25'}];
+  return {breaks:BR,viewer:'jamie',people:P,requests:Q,holidays:H,blackouts:B,goals:G,files:[],checkins:{},
     cycle:{year:2027,deadline:'2027-01-31',ciOpen:'2027-07-01',ciClose:'2027-07-31'},
     policies:[{id:uid(),title:'Leave Policy for Philippines-Based Team Members',eff:'2026-02-10',rev:'2026-04-13',file:'J_Force_LLC_Leave_Policy_2026_APR_13.pdf',current:true}],
     activity:[]};
@@ -252,9 +253,9 @@ function applyScheme(){var sc=SCHEMES[S.scheme]||SCHEMES.jforce,bg=BGS[S.bg]||BG
   st.setProperty('--brand',v[0]);st.setProperty('--btn',v[1]);st.setProperty('--soft',v[2]);
   for(k in bg.v)st.setProperty(k,bg.v[k]);var m=dk?STAT_D:STAT_L;for(k in m)st.setProperty(k,m[k]);st.colorScheme=dk?'dark':'light';
   document.body.style.background=bg.v['--bg'];}
-function schemeOpts(){var cb=(S.bg||'white')+':'+(S.scheme||'jforce');return Object.keys(BGS).map(function(b){return '<optgroup label="'+BGS[b].n+' background">'+Object.keys(SCHEMES).map(function(k){var v=b+':'+k;return '<option value="'+v+'" '+(v===cb?'selected':'')+'>'+BGS[b].n+' + '+SCHEMES[k].n.replace(' (from her website)','')+'</option>'}).join('')+'</optgroup>'}).join('')}
+function schemeOpts(){var d=S.bg==='dusk';return '<option value="white:jforce" '+(d?'':'selected')+'>Light mode</option><option value="dusk:jforce" '+(d?'selected':'')+'>Dark mode</option>'}
 function bgOpts(){return Object.keys(BGS).map(function(k){return '<option value="'+k+'" '+((S.bg||'white')===k?'selected':'')+'>'+BGS[k].n+'</option>'}).join('')}
-function usesPTO(r){return r.type!=='unpaid'}
+function usesPTO(r){return r.type!=='unpaid'&&r.type!=='extended'&&r.type!=='ooo'}
 function bal(p,n,excludeId){
   var y=yOf(n),yStart=dn(y+'-01-01'),opening=0,earned=0,floating=0;
   if(p.mode==='monthly'){
@@ -283,11 +284,11 @@ function evalReq(r){
   if(r.type!=='sick'&&r.type!=='unplanned'&&need&&notice<need)flags.push({sev:'warn',t:'Short notice: '+need+' days needed, '+Math.max(notice,0)+' given.'});
   if(p.mode==='monthly'&&usesPTO(r)&&r.type!=='sick'&&n<dn(p.usableFrom))flags.push({sev:'warn',t:'PTO is usable from '+fmtY(p.usableFrom)+'.'});
   if(usesPTO(r)&&after<0)flags.push({sev:'bad',t:'Overdraws the balance by '+r1(-after)+' day'+(Math.abs(after)===1?'':'s')+'.'});
-  var bl=blackoutsIn(r.start,r.end);bl.forEach(function(x){flags.push({sev:'bad',t:'Blackout: '+x.label+'.'})});
+  var bl=r.type==='extended'?[]:blackoutsIn(r.start,r.end);bl.forEach(function(x){flags.push({sev:'bad',t:'Blackout: '+x.label+'.'})});
   if(days>=5){S.requests.forEach(function(o){if(o.id!==r.id&&o.person!==r.person&&o.person!=='jamie'&&o.days>=5&&o.status!=='denied'&&o.status!=='cancelled'&&dn(o.start)<=dn(r.end)&&dn(o.end)>=dn(r.start))flags.push({sev:'warn',t:'Overlaps '+person(o.person).short+'\'s leave of 5+ days. Policy asks for staggered coverage.'})})}
   return {b:b,after:after,flags:flags,days:days,notice:notice};
 }
-var TYPE={planned:'Vacation or personal',floating:'Floating holiday',sick:'Sick day',unplanned:'Unplanned day',unpaid:'Unpaid leave',ooo:'Out of office'};
+var TYPE={planned:'Vacation or personal',floating:'Floating holiday',sick:'Sick day',unplanned:'Unplanned day',unpaid:'Unpaid leave',ooo:'Out of office',extended:'Extended holiday break day'};
 var INVITE_EMP='Once approved, a calendar invite goes to everyone appropriate for this request.',INVITE_APPR='Approving sends a calendar invite to everyone appropriate for this request.',INVITE_OOO='A calendar invite goes to everyone appropriate for your absence.';
 
 /* ---------- ui helpers ---------- */
@@ -329,7 +330,7 @@ function balanceCard(p){
     (p.mode==='monthly'?'<p class="small muted" style="margin:10px 0 0">Accrues '+p.perMonth+' days a month. Usable from '+fmtY(p.usableFrom)+'. Carryover cap '+p.cap+' days.</p>':'<p class="small muted" style="margin:10px 0 0">Fixed bank granted at the start of the year. No accrual.</p>')+'</div>';
 }
 function whoIsOut(fromN,toN){var out=[];S.requests.forEach(function(r){if(r.status==='approved'||r.status==='pending'){if(dn(r.end)>=fromN&&dn(r.start)<=toN)out.push(r)}});return out.sort(function(a,b){return a.start<b.start?-1:1})}
-function reqLine(r,showName){var p=person(r.person);return '<div class="item"><div class="grow">'+(showName?dot(r.person)+' <strong>'+esc(p.name)+'</strong> · ':'')+range(r.start,r.end)+' <span class="muted">· '+TYPE[r.type]+' · '+days(r.days)+(r.part?' ('+esc(r.part)+')':'')+'</span>'+(r.note?'<div class="small muted">'+esc(r.note)+'</div>':'')+'</div><div class="row" style="gap:6px">'+chipFor(r.status)+'</div></div>'}
+function reqLine(r,showName){var p=person(r.person),priv=!isAdmin()&&r.person!==S.viewer&&r.type!=='ooo';return '<div class="item"><div class="grow">'+(showName?dot(r.person)+' <strong>'+esc(p.name)+'</strong> · ':'')+range(r.start,r.end)+(priv?(r.part?' <span class="muted">('+esc(r.part)+')</span>':'')+' <span class="muted">· Out</span>':' <span class="muted">· '+TYPE[r.type]+' · '+days(r.days)+(r.part?' ('+esc(r.part)+')':'')+'</span>')+(!priv&&r.note?'<div class="small muted">'+esc(r.note)+'</div>':'')+'</div><div class="row" style="gap:6px">'+((priv&&r.status!=='pending')?'':chipFor(r.status))+'</div></div>'}
 function homeView(){
   var v=viewer(),h=header('Welcome, '+esc(v.short),isAdmin()?'Here is where the team stands today.':'Your balance, upcoming time off and goals.'),upcoming=whoIsOut(dn(TODAY),dn(TODAY)+45);
   if(isAdmin()){
@@ -405,6 +406,7 @@ function requestsView(){
     h+='<h2 style="margin:24px 0 12px">Recent decisions</h2><div class="card"><div class="list">'+done.slice(0,10).map(function(r){return reqLine(r,true)}).join('')+'</div></div>';
   } else {h=header('Request time off','Check your balance and flags before you send.');
     h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">'+formCard(false)+'<div class="card tint" id="reqPreview"><h3>Balance check</h3><div style="margin-top:10px">'+previewHTML(ui.form||defaultForm(v.id))+'</div></div></div>';
+    h+=rulesCard()+breaksCard(v.id);
     var mine=S.requests.filter(function(r){return r.person===v.id}).sort(function(a,b){return a.start<b.start?1:-1});
     h+='<h2 style="margin:24px 0 12px">My requests</h2><div class="card"><div class="list">'+mine.map(function(r){return reqLine(r,false).replace('</div></div>','</div>'+((r.status==='pending'||(r.status==='approved'&&r.start>TODAY))?'<button class="btn small danger" data-a="cancel" data-v="'+r.id+'">Cancel</button>':'')+'</div>')}).join('')+'</div></div>';
   }
@@ -416,7 +418,7 @@ function formCard(admin){
   function opt(val,cur,label){return '<option value="'+val+'" '+(val===cur?'selected':'')+'>'+label+'</option>'}
   return '<form class="card" id="reqForm" autocomplete="off"><div class="form-grid">'+
     (admin?'<label>Who<select name="person">'+S.people.filter(function(p){return p.role!=='admin'}).map(function(p){return '<option value="'+p.id+'" '+(p.id===f.person?'selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select></label>':'')+
-    '<label>Type<select name="type">'+Object.keys(TYPE).filter(function(k){return k!=='ooo'}).map(function(k){return '<option value="'+k+'" '+(k===f.type?'selected':'')+'>'+TYPE[k]+'</option>'}).join('')+'</select></label>'+
+    '<label>Type<select name="type">'+Object.keys(TYPE).filter(function(k){return k!=='ooo'&&k!=='extended'}).map(function(k){return '<option value="'+k+'" '+(k===f.type?'selected':'')+'>'+TYPE[k]+'</option>'}).join('')+'</select></label>'+
     '<label>First day<input type="date" name="start" value="'+f.start+'"></label><label>Last day<input type="date" name="end" value="'+f.end+'"></label></div>'+
     '<div class="form-grid" id="portSingle" style="margin-top:12px" '+(x.single?'hidden':'')+'><label>Part of the day<select name="portion">'+opt('full',f.portion,'Whole day')+opt('am',f.portion,'Morning only (half day)')+opt('pm',f.portion,'Afternoon only (half day)')+opt('hours',f.portion,'Specific number of hours')+'</select></label><label id="hoursWrap" '+(x.hours?'hidden':'')+'>Hours off<input type="number" name="hours" min="0.5" max="12" step="0.5" value="'+esc(f.hours)+'"></label></div>'+
     '<div class="form-grid" id="portMulti" style="margin-top:12px" '+(x.multi?'hidden':'')+'><label>First day<select name="fp">'+opt('full',f.fp,'Whole day')+opt('pm',f.fp,'Afternoon only (half day)')+'</select></label><label>Last day<select name="lp">'+opt('full',f.lp,'Whole day')+opt('am',f.lp,'Morning only (half day)')+'</select></label></div>'+
@@ -429,7 +431,7 @@ function approvalCard(r){
   return '<div class="card" style="margin-bottom:14px"><div class="row between"><div><div class="eyebrow">'+TYPE[r.type]+(r.sample?' · sample':'')+'</div><h3>'+dot(r.person)+' '+esc(p.name)+' · '+range(r.start,r.end)+'</h3><p class="sub small">'+r.days+' working day'+(r.days===1?'':'s')+' ('+hrs(p,r.days)+')'+(r.note?' · '+esc(r.note):'')+'</p></div></div>'+
     '<div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><div><div class="eyebrow" style="margin-bottom:6px">The math</div><dl class="kv">'+
     (p.mode==='monthly'?'<dt>Carried in</dt><dd>'+r1(e.b.opening)+'</dd><dt>Accrued by '+fmt(r.start)+'</dt><dd>'+r1(e.b.earned)+'</dd><dt>Floating holiday</dt><dd>'+r1(e.b.floating)+'</dd>':'<dt>Annual bank</dt><dd>'+r1(e.b.earned)+'</dd>')+
-    '<dt>Used before then</dt><dd>'+r1(-e.b.used)+'</dd>'+(e.b.pend?'<dt>Other pending</dt><dd>'+r1(-e.b.pend)+'</dd>':'')+'<dt>This request</dt><dd>'+(usesPTO(r)?r1(-r.days):'Unpaid')+'</dd><dt class="total">Balance after</dt><dd class="total">'+r1(usesPTO(r)?e.after:e.b.balance)+'</dd></dl></div>'+
+    '<dt>Used before then</dt><dd>'+r1(-e.b.used)+'</dd>'+(e.b.pend?'<dt>Other pending</dt><dd>'+r1(-e.b.pend)+'</dd>':'')+'<dt>This request</dt><dd>'+(usesPTO(r)?r1(-r.days):'Not deducted')+'</dd><dt class="total">Balance after</dt><dd class="total">'+r1(usesPTO(r)?e.after:e.b.balance)+'</dd></dl></div>'+
     '<div><div class="eyebrow" style="margin-bottom:6px">Flags</div><div class="stack">'+(has?e.flags.map(function(f){return '<div class="flag '+f.sev+'"><span>'+esc(f.t)+'</span></div>'}).join(''):'<div class="flag good"><span>No flags.</span></div>')+'</div></div></div>'+
     (has?'<label style="margin-top:14px">Reason to approve with flags (required)<textarea id="why-'+r.id+'" placeholder="Documented emergency, coverage arranged, or similar."></textarea></label>':'')+
     '<div class="row" style="margin-top:14px"><button class="btn" data-a="approve" data-v="'+r.id+'">Approve and send invite</button><button class="btn danger" data-a="deny" data-v="'+r.id+'">Deny</button></div><p class="small muted" style="margin:10px 0 0">'+INVITE_APPR+'</p></div>';
@@ -482,7 +484,7 @@ function policiesView(){
 function policyModal(){
   return '<div class="overlay" data-a="closemodal"><div class="modal" role="dialog" aria-modal="true" aria-label="Leave policy" data-stop="1"><div class="row between"><h2>Leave policy summary</h2><button class="btn small ghost" data-a="closemodal">Close</button></div>'+
   '<div class="stack small" style="margin-top:14px"><div><div class="eyebrow">Paid time off</div>Direct hires earn 10 days a year at 0.83 days a month, usable after 90 days. One extra day per completed year, up to 15. Up to 5 unused days carry over.</div>'+
-  '<div><div class="eyebrow">Holidays</div>Company holidays are not PTO. Some weekends include one extra paid day. One floating holiday a year, requested 14 days ahead, expires December 31.</div>'+
+  '<div><div class="eyebrow">Holidays</div>Company holidays are not PTO. Memorial Day, July 4, Labor Day and Thanksgiving each add one extra paid day, taken the day before or after. One floating holiday a year, requested 14 days ahead, expires December 31.</div>'+
   '<div><div class="eyebrow">Notice</div>1 to 5 days: 2 weeks. 6 to 10 days: 4 weeks. More than 10 consecutive days: 6 weeks. Written approval from Jamie.</div>'+
   '<div><div class="eyebrow">Blackout periods</div>No time off in June or September, during YPO chapter events and trainings, or while Jamie is traveling, except documented emergencies.</div>'+
   '<div><div class="eyebrow">Handover</div>A handover document and a live handover meeting at least 48 hours before leaving.</div>'+
@@ -497,6 +499,7 @@ function setupView(){
     '<form id="blkForm" class="stack"><label>Reason<input name="label" placeholder="CD Roundtable, ALO, Jamie travel"></label><div class="form-grid"><label>From<input type="date" name="start"></label><label>To<input type="date" name="end"></label></div><div><button type="button" class="btn small" data-a="addblackout">Add blackout</button></div></form></div>'+
     '<div class="card"><h3>Company holidays</h3><p class="sub small">Not deducted from PTO.</p><div class="list" style="margin:8px 0;max-height:300px;overflow:auto">'+S.holidays.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(x){return '<div class="item"><div class="grow small">'+fmtY(x.date)+' · '+esc(x.label)+'</div><button class="btn small danger" data-a="delholiday" data-v="'+x.id+'">Remove</button></div>'}).join('')+'</div>'+
     '<form id="holForm" class="form-grid"><label>Name<input name="label" placeholder="Holiday name"></label><label>Date<input type="date" name="date"></label></form><div style="margin-top:10px"><button type="button" class="btn small" data-a="addholiday">Add holiday</button></div></div></div>';
+  h+=breaksSetup();
   h+='<div class="grid" style="margin-top:16px"><div class="card"><h3>Goal cycle</h3><div class="form-grid" style="margin-top:8px"><label>Goals due<input type="date" data-a-input="cycle" data-k="deadline" value="'+S.cycle.deadline+'"></label><label>Check-in opens<input type="date" data-a-input="cycle" data-k="ciOpen" value="'+S.cycle.ciOpen+'"></label><label>Check-in closes<input type="date" data-a-input="cycle" data-k="ciClose" value="'+S.cycle.ciClose+'"></label></div></div></div>';
   h+='<div class="row" style="margin-top:20px"><button class="btn small ghost" data-a="reset">Reset demo data</button></div>';
   return h;
@@ -517,6 +520,15 @@ function oooModal(){var o=ui.ooo||{start:'',end:''},e2=o.end||o.start,x=portHidd
   '<label style="margin-top:12px">Note for the invite (optional)<textarea name="note" placeholder="YPO event, travel, appointment. Who to contact."></textarea></label>'+
   '<label style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;font-size:.84rem;margin-top:12px"><input type="checkbox" name="blk" style="width:auto"> Also add these dates as a blackout (YPO event or business travel)</label>'+
   '<div class="row" style="margin-top:14px"><button type="button" class="btn" data-a="sendooo">Send invite</button></div><p class="small muted" style="margin:10px 0 0">'+INVITE_OOO+'</p></form></div></div>'}
+function adjDay(ds,dir){var H=holSet(),n=dn(ds)+dir;for(;;){var w=dowOf(n);if(w!==0&&w!==6&&!H[n])return iso(n);n+=dir}}
+function dlabel(ds){return DOW[dowOf(dn(ds))]+' '+fmt(ds)}
+function rulesCard(){return '<div class="card" style="margin-top:16px"><h3>Time off rules</h3><div class="grid" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div><div class="eyebrow" style="margin-bottom:6px">Advance notice</div><ul class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>1 to 5 business days off: at least 2 weeks\' notice</li><li>6 to 10 business days off: at least 4 weeks\' notice</li><li>More than 10 consecutive business days (2+ weeks): at least 6 weeks\' notice</li><li>Floating holiday: at least 2 weeks\' notice</li></ul></div><div><div class="eyebrow" style="margin-bottom:6px">Request process</div><ol class="small" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>Submit your request on this page. Jamie is notified by email.</li><li>Requests need written approval from Jamie before they are confirmed.</li><li>Requests are approved first-come, first-served, subject to business needs.</li></ol></div></div></div>'}
+function breakUse(pid,id){return S.requests.filter(function(r){return r.type==='extended'&&r.person===pid&&r.brk===id&&r.status!=='denied'&&r.status!=='cancelled'})[0]}
+function breaksCard(pid){var p=person(pid);if(p.role==='admin')return '';
+  var list=S.breaks.filter(function(b){return b.date>=TODAY||breakUse(pid,b.id)}).sort(function(a,b){return a.date<b.date?-1:1});
+  return '<div class="card" style="margin-top:16px"><h3>Extended holiday breaks</h3><p class="sub small">Each of these holidays comes with one extra paid day. Choose the business day before or after. It does not use your PTO.</p><div class="list" style="margin-top:8px">'+(list.length?list.map(function(b){var u=breakUse(pid,b.id),bf=adjDay(b.date,-1),af=adjDay(b.date,1);
+    return '<div class="item"><div class="grow"><strong>'+esc(b.label)+'</strong><div class="small muted">Holiday: '+dlabel(b.date)+'</div></div><div class="row" style="gap:6px">'+(u?chipFor(u.status)+' <span class="small">'+dlabel(u.start)+'</span>'+(u.status==='pending'?'<button class="btn small danger" data-a="cancel" data-v="'+u.id+'">Cancel</button>':''):'<button class="btn small ghost" data-a="takebreak" data-v="'+b.id+'|'+bf+'">Day before: '+dlabel(bf)+'</button><button class="btn small ghost" data-a="takebreak" data-v="'+b.id+'|'+af+'">Day after: '+dlabel(af)+'</button>')+'</div></div>'}).join(''):'<div class="small muted">No upcoming breaks.</div>')+'</div></div>'}
+function breaksSetup(){return '<div class="card" style="margin-top:16px"><h3>Extended holiday breaks</h3><p class="sub small">Each holiday here gives every team member one extra paid day, their choice of the business day before or after.</p><div class="list" style="margin:8px 0">'+S.breaks.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(b){return '<div class="item"><div class="grow small"><strong>'+esc(b.label)+'</strong> · '+dlabel(b.date)+'<div class="muted">Before: '+dlabel(adjDay(b.date,-1))+' · After: '+dlabel(adjDay(b.date,1))+'</div></div><button class="btn small danger" data-a="delbreak" data-v="'+b.id+'">Remove</button></div>'}).join('')+'</div><form id="brkForm" class="form-grid"><label>Name<input name="label" placeholder="Holiday weekend"></label><label>Holiday date<input type="date" name="date"></label></form><div style="margin-top:10px"><button type="button" class="btn small" data-a="addbreak">Add break</button></div></div>'}
 function afterBal(r){var p=person(r.person);if(p.role==='admin')return null;if(r.status==='pending'){var e=evalReq(r);return usesPTO(r)?e.after:e.b.balance-e.b.pend}return bal(p,dn(r.start)).balance}
 function outlookHTML(){
   var from=dn(TODAY),to=from+183,list=whoIsOut(from,to).sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0}),last='',rows='';
@@ -544,6 +556,11 @@ ui.prefill=r[0];ui.prefillEnd=r[1];ui.form=null;ui.menu=false;ui.tab='requests';
     S.requests.push(r);log('Calendar','everyone appropriate','Out-of-office invite for Jamie, '+range(r.start,r.end)+(r.part?' ('+r.part+')':'')+'.');
     if(bl)S.blackouts.push({id:uid(),kind:'range',start:v.start,end:v.end,label:'Jamie out of office'+(v.note?': '+v.note:'')});
     ui.modal=null;ui.ooo=null;save();render();toast('Invite sent to everyone appropriate.')},
+  takebreak:function(el){var a=el.dataset.v.split('|'),b=S.breaks.filter(function(x){return x.id===a[0]})[0];if(!b||breakUse(S.viewer,b.id)){toast('You already chose a day for this break.');return}
+    S.requests.push({id:uid(),person:S.viewer,start:a[1],end:a[1],type:'extended',days:1,part:'',status:'pending',invite:false,note:b.label,by:S.viewer,reason:'',sample:false,brk:b.id});
+    log('Email','Jamie',person(S.viewer).short+' chose '+fmt(a[1])+' as their '+b.label+' extra day.');save();render();toast('Sent to Jamie for approval.')},
+  addbreak:function(){var f=document.getElementById('brkForm');if(!f.label.value.trim()||!f.date.value){toast('Add a name and the holiday date.');return}S.breaks.push({id:uid(),label:f.label.value.trim(),date:f.date.value});save();render()},
+  delbreak:function(el){S.breaks=S.breaks.filter(function(b){return b.id!==el.dataset.v});save();render()},
   menu:function(){ui.menu=true;render()},
   closemenu:function(){ui.menu=false;render()},
   submitreq:function(el){
